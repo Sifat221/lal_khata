@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/data/demo_seed_data.dart';
 import '../../../core/utils/date_key.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../ledger/presentation/ledger_providers.dart';
 import '../data/milan_repository.dart';
 import '../domain/milan_models.dart';
 
@@ -68,10 +69,12 @@ final recentReconciliationsProvider = StreamProvider<List<ReconciliationRecord>>
 /// Current consecutive stamped-day streak ending today or yesterday (C2).
 final milanSealStreakProvider = Provider<int>((ref) {
   final today = ref.watch(todayDateKeyProvider);
+  final openingDate = ref.watch(userProfileProvider).valueOrNull?.openingDate;
   final records = ref.watch(recentReconciliationsProvider).valueOrNull ?? const [];
   return MilanCalculator.computeSealStreak(
     todayKey: today,
     records: records,
+    openingDate: openingDate,
   );
 });
 
@@ -81,12 +84,14 @@ final monthSealSummaryProvider = Provider.family<MonthSealSummary, String>((
   monthKey,
 ) {
   final today = ref.watch(todayDateKeyProvider);
+  final openingDate = ref.watch(userProfileProvider).valueOrNull?.openingDate;
   final records =
       ref.watch(monthReconciliationsProvider(monthKey)).valueOrNull ?? const [];
   return MilanCalculator.computeMonthSealSummary(
     monthKey: monthKey,
     todayKey: today,
     records: records,
+    openingDate: openingDate,
   );
 });
 

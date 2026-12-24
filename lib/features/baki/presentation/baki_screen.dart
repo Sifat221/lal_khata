@@ -12,7 +12,6 @@ import '../../../core/widgets/segmented_toggle.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../ledger/domain/ledger_models.dart';
-import '../../ledger/presentation/ledger_providers.dart';
 import '../domain/baki_models.dart';
 import 'baki_providers.dart';
 
@@ -347,7 +346,34 @@ class _BakiScreenState extends ConsumerState<BakiScreen> {
                                         final today = ref.read(
                                           todayDateKeyProvider,
                                         );
+                                        final now = ref.read(clockProvider)();
                                         final delta = isPabo ? -paisa : paisa;
+                                        final linkedEntry = alsoRecordInLedger
+                                            ? LedgerEntry(
+                                                id: '',
+                                                type: isPabo
+                                                    ? EntryType.joma
+                                                    : EntryType.khoroch,
+                                                amountPaisa: paisa,
+                                                description: isPabo
+                                                    ? l10n
+                                                          .bakiSettleEntryDescPabo(
+                                                            person.name,
+                                                          )
+                                                    : l10n
+                                                          .bakiSettleEntryDescDebo(
+                                                            person.name,
+                                                          ),
+                                                category: null,
+                                                source: PaymentSource.cash,
+                                                date: today,
+                                                monthKey: DateKey.monthOf(
+                                                  today,
+                                                ),
+                                                createdAt: now,
+                                              )
+                                            : null;
+
                                         ref
                                             .read(bakiRepositoryProvider)
                                             .addTxnToPerson(
@@ -362,41 +388,9 @@ class _BakiScreenState extends ConsumerState<BakiScreen> {
                                                   ? l10n.bakiSettleDefaultNotePabo
                                                   : l10n.bakiSettleDefaultNoteDebo,
                                               dateKey: today,
-                                              now: ref.read(clockProvider)(),
+                                              now: now,
+                                              linkedLedgerEntry: linkedEntry,
                                             );
-
-                                        if (alsoRecordInLedger) {
-                                          ref
-                                              .read(ledgerRepositoryProvider)
-                                              .addEntry(
-                                                user.uid,
-                                                LedgerEntry(
-                                                  id: '',
-                                                  type: isPabo
-                                                      ? EntryType.joma
-                                                      : EntryType.khoroch,
-                                                  amountPaisa: paisa,
-                                                  description: isPabo
-                                                      ? l10n
-                                                            .bakiSettleEntryDescPabo(
-                                                              person.name,
-                                                            )
-                                                      : l10n
-                                                            .bakiSettleEntryDescDebo(
-                                                              person.name,
-                                                            ),
-                                                  category: null,
-                                                  source: PaymentSource.cash,
-                                                  date: today,
-                                                  monthKey: DateKey.monthOf(
-                                                    today,
-                                                  ),
-                                                  createdAt: ref.read(
-                                                    clockProvider,
-                                                  )(),
-                                                ),
-                                              );
-                                        }
 
                                         Navigator.of(ctx).pop();
                                       },
@@ -625,7 +619,9 @@ class _BakiScreenState extends ConsumerState<BakiScreen> {
           style: AppTheme.ledgerText(fontSize: 20, color: AppColors.maroon),
         ),
         content: Text(
-          l10n.bakiTxnDeleteConfirmBody,
+          txn.hasLinkedLedgerEntry
+              ? l10n.bakiTxnDeleteConfirmLinkedBody
+              : l10n.bakiTxnDeleteConfirmBody,
           style: AppTheme.uiText(
             fontSize: 14,
             fontWeight: FontWeight.w400,

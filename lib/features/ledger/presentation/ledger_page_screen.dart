@@ -97,7 +97,7 @@ class _LedgerPageScreenState extends ConsumerState<LedgerPageScreen> {
           final topLocation = GoRouter.of(
             context,
           ).routerDelegate.currentConfiguration.last.matchedLocation;
-          if (topLocation == '/page/:date') {
+          if (topLocation == '/page/$previous') {
             context.go('/page/$next');
           }
         });

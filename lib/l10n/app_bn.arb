@@ -475,5 +475,6 @@
   "errorOpeningDateAfterEntries": "আগের তারিখে লেখা আছে, তাই শুরুর তারিখ এর পরে দেওয়া যাবে না",
   "bakiTxnEditTitle": "লেনদেন সম্পাদনা",
   "bakiTxnDeleteConfirmTitle": "লেনদেনটি মুছে ফেলবেন?",
-  "bakiTxnDeleteConfirmBody": "এই লেনদেনটি মুছে যাবে এবং বাকির হিসাব নতুন করে মিলবে।"
+  "bakiTxnDeleteConfirmBody": "এই লেনদেনটি মুছে যাবে এবং বাকির হিসাব নতুন করে মিলবে।",
+  "bakiTxnDeleteConfirmLinkedBody": "এই লেনদেনটি এবং এর সাথে যুক্ত খাতার লেখাটিও মুছে যাবে। বাকি ও খাতার হিসাব নতুন করে মিলবে।"
 }

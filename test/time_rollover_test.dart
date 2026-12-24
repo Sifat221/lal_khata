@@ -338,5 +338,60 @@ void main() {
         expect(find.text('২ / ৩১'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'Regression: Today page advances directly on day rollover without Write screen open',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        var currentNow = DateTime(2026, 12, 21, 23, 55);
+        final authRepo = DemoAuthRepository(
+          initialUser: DemoAuthRepository.defaultDemoUser,
+        );
+        addTearDown(authRepo.dispose);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              firebaseReadyProvider.overrideWithValue(false),
+              clockProvider.overrideWithValue(() => currentNow),
+              authRepositoryProvider.overrideWithValue(authRepo),
+            ],
+            child: const LalKhataApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Open Today's page (21 Dec) directly — do NOT open Write on top.
+        await tester.tap(find.text('আজকের পাতা খুলুন'));
+        await tester.pumpAndSettle();
+        expect(find.text('আজকের পাতা'), findsOneWidget);
+        expect(find.text('পাতা ২১'), findsOneWidget);
+
+        // Background -> advance clock to 22 Dec -> resume.
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        currentNow = DateTime(2026, 12, 22, 8, 30);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+
+        // LedgerPageScreen itself must advance from /page/2026-12-21 to /page/2026-12-22.
+        expect(find.text('আজকের পাতা'), findsOneWidget);
+        expect(find.text('পাতা ২২'), findsOneWidget);
+        expect(find.text('পূর্বের জের'), findsOneWidget);
+        expect(find.text('১৮,৪৫০'), findsAtLeastNWidgets(1));
+      },
+    );
   });
 }

@@ -619,13 +619,19 @@ class InMemoryLedgerRepository implements LedgerRepository {
     yield* store.entriesController.stream.map(filter);
   }
 
-  @override
-  Future<LedgerEntry?> getEntryById(String uid, String entryId) async {
+  /// Synchronous lookup used by [InMemoryBakiRepository] when editing or
+  /// deleting a Baki transaction linked to a ledger entry.
+  LedgerEntry? findEntrySync(String uid, String entryId) {
     final store = _storeFor(uid);
     for (final e in store.entries) {
       if (e.id == entryId) return e;
     }
     return null;
+  }
+
+  @override
+  Future<LedgerEntry?> getEntryById(String uid, String entryId) async {
+    return findEntrySync(uid, entryId);
   }
 
   @override

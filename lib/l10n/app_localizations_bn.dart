@@ -915,4 +915,8 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get bakiTxnDeleteConfirmBody =>
       'এই লেনদেনটি মুছে যাবে এবং বাকির হিসাব নতুন করে মিলবে।';
+
+  @override
+  String get bakiTxnDeleteConfirmLinkedBody =>
+      'এই লেনদেনটি এবং এর সাথে যুক্ত খাতার লেখাটিও মুছে যাবে। বাকি ও খাতার হিসাব নতুন করে মিলবে।';
 }

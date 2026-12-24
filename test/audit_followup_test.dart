@@ -18,6 +18,7 @@ import 'package:lal_khata/features/ledger/domain/ledger_calculator.dart';
 import 'package:lal_khata/features/ledger/domain/ledger_models.dart';
 import 'package:lal_khata/features/ledger/presentation/ledger_providers.dart';
 import 'package:lal_khata/features/ledger/presentation/opening_balances_sheet.dart';
+import 'package:lal_khata/features/milan/domain/milan_models.dart';
 import 'package:lal_khata/features/security/app_lock.dart';
 import 'package:lal_khata/features/write/presentation/write_entry_screen.dart';
 import 'package:lal_khata/l10n/app_localizations.dart';
@@ -809,5 +810,457 @@ void main() {
         cursor = DateKey.shiftDays(cursor, 1);
       }
     });
+  });
+
+  group('E2E Follow-up Fix 1 — Baki <-> Cash Book consistency', () {
+    test(
+      'Linked Baki settle txn (pabo & debo): edit updates linked entry & monthSummaries; delete removes linked entry & reverses monthSummaries; unlinked never touches ledger',
+      () async {
+        final firestore = FakeFirebaseFirestore();
+        final ledgerRepo = FirestoreLedgerRepository(firestore: firestore);
+        final bakiRepo = FirestoreBakiRepository(
+          firestore: firestore,
+          clock: () => DateTime(2026, 12, 22, 10, 0),
+        );
+        const uid = 'u-link';
+
+        // Seed opening balance (cash 3,000, bKash 4,000) and base Dec 21 entries
+        // (jama 500 cash, khoroch 200 cash) -> book cash = 3,300.
+        ledgerRepo.saveProfile(
+          uid,
+          const UserLedgerProfile(
+            displayName: 'রাফি',
+            openingCashPaisa: 300000,
+            openingBkashPaisa: 400000,
+            openingCardPaisa: 0,
+            openingDate: '2026-12-21',
+          ),
+        );
+        ledgerRepo.addEntry(
+          uid,
+          LedgerEntry(
+            id: '',
+            type: EntryType.joma,
+            amountPaisa: 50000,
+            description: 'টিউশনি',
+            category: null,
+            source: PaymentSource.cash,
+            date: '2026-12-21',
+            monthKey: '2026-12',
+            createdAt: DateTime(2026, 12, 21, 10),
+          ),
+        );
+        ledgerRepo.addEntry(
+          uid,
+          LedgerEntry(
+            id: '',
+            type: EntryType.khoroch,
+            amountPaisa: 20000,
+            description: 'খাবার',
+            category: EntryCategory.food,
+            source: PaymentSource.cash,
+            date: '2026-12-21',
+            monthKey: '2026-12',
+            createdAt: DateTime(2026, 12, 21, 11),
+          ),
+        );
+
+        bakiRepo.addPersonWithTxn(
+          uid: uid,
+          name: 'করিম',
+          phone: '',
+          note: 'ধার',
+          amountPaisa: 100000,
+          direction: BakiDirection.pabo,
+          dateKey: '2026-12-22',
+          now: DateTime(2026, 12, 22, 9),
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        Future<int> currentBookCash() async {
+          final profile = (await ledgerRepo.watchProfile(uid).first)!;
+          final summaries = await ledgerRepo.watchMonthSummaries(uid).first;
+          final decEntries = await ledgerRepo
+              .watchMonthEntries(uid, '2026-12')
+              .first;
+          return LedgerCalculator.computeBookCashPaisa(
+            upToDateKey: '2026-12-22',
+            profile: profile,
+            allMonthSummaries: summaries,
+            currentMonthEntries: decEntries,
+          );
+        }
+
+        Future<void> assertSummariesMatchRebuild() async {
+          final stored = await ledgerRepo.watchMonthSummaries(uid).first;
+          final allEntriesSnap = await firestore
+              .collection('users')
+              .doc(uid)
+              .collection('entries')
+              .get();
+          final allEntries = allEntriesSnap.docs
+              .map(LedgerEntry.fromFirestore)
+              .toList();
+          final rebuilt = LedgerCalculator.rebuildMonthSummaries(allEntries);
+          expect(stored.length, rebuilt.length);
+          for (var i = 0; i < stored.length; i++) {
+            expect(stored[i].monthKey, rebuilt[i].monthKey);
+            expect(stored[i].totalJomaPaisa, rebuilt[i].totalJomaPaisa);
+            expect(stored[i].totalKhorochPaisa, rebuilt[i].totalKhorochPaisa);
+            expect(stored[i].cashJomaPaisa, rebuilt[i].cashJomaPaisa);
+            expect(stored[i].cashKhorochPaisa, rebuilt[i].cashKhorochPaisa);
+            expect(stored[i].entryCount, rebuilt[i].entryCount);
+          }
+        }
+
+        expect(await currentBookCash(), 330000);
+        var karim = (await bakiRepo.watchPeople(uid).first).single;
+
+        // 1) Settle 400 with "আজকের খাতাতেও লিখুন" ON -> book cash 3,700.
+        bakiRepo.addTxnToPerson(
+          uid: uid,
+          person: karim,
+          amountPaisa: 40000,
+          deltaPaisa: -40000,
+          kind: BakiTxnKind.received,
+          description: 'টাকা পেলাম',
+          dateKey: '2026-12-22',
+          now: DateTime(2026, 12, 22, 10),
+          linkedLedgerEntry: LedgerEntry(
+            id: '',
+            type: EntryType.joma,
+            amountPaisa: 40000,
+            description: 'বাকি আদায় · করিম',
+            category: null,
+            source: PaymentSource.cash,
+            date: '2026-12-22',
+            monthKey: '2026-12',
+            createdAt: DateTime(2026, 12, 22, 10),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        karim = (await bakiRepo.watchPeople(uid).first).single;
+        final txns1 = await bakiRepo.watchPersonTxns(uid, karim.id).first;
+        final linkedTxn = txns1.firstWhere((t) => t.amountPaisa == 40000);
+        expect(linkedTxn.hasLinkedLedgerEntry, isTrue);
+        expect(karim.netBalancePaisa, 60000);
+        expect(await currentBookCash(), 370000);
+        await assertSummariesMatchRebuild();
+
+        // 2) Edit linked txn 400 -> 300 -> balance 700, book cash 3,600,
+        //    linked entry amountPaisa updated & monthSummaries incremented.
+        bakiRepo.updateTxn(
+          uid: uid,
+          person: karim,
+          previous: linkedTxn,
+          newAmountPaisa: 30000,
+          newDescription: 'আংশিক পেলাম',
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        karim = (await bakiRepo.watchPeople(uid).first).single;
+        final txns2 = await bakiRepo.watchPersonTxns(uid, karim.id).first;
+        final editedTxn = txns2.firstWhere((t) => t.id == linkedTxn.id);
+        expect(editedTxn.ledgerEntryId, linkedTxn.ledgerEntryId);
+        expect(karim.netBalancePaisa, 70000);
+        expect(await currentBookCash(), 360000);
+        final linkedEntryAfterEdit = await ledgerRepo.getEntryById(
+          uid,
+          linkedTxn.ledgerEntryId!,
+        );
+        expect(linkedEntryAfterEdit, isNotNull);
+        expect(linkedEntryAfterEdit!.amountPaisa, 30000);
+        expect(linkedEntryAfterEdit.description, 'বাকি আদায় · করিম');
+        await assertSummariesMatchRebuild();
+
+        // 3) Delete linked txn -> balance 1,000, linked entry deleted,
+        //    book cash back to 3,300 & monthSummaries reversed.
+        bakiRepo.deleteTxn(uid: uid, person: karim, txn: editedTxn);
+        await Future<void>.delayed(Duration.zero);
+
+        karim = (await bakiRepo.watchPeople(uid).first).single;
+        expect(karim.netBalancePaisa, 100000);
+        expect(await currentBookCash(), 330000);
+        expect(
+          await ledgerRepo.getEntryById(uid, linkedTxn.ledgerEntryId!),
+          isNull,
+        );
+        await assertSummariesMatchRebuild();
+
+        // 4) Unlinked txn (toggle OFF): edit & delete NEVER touch ledger.
+        bakiRepo.addTxnToPerson(
+          uid: uid,
+          person: karim,
+          amountPaisa: 25000,
+          deltaPaisa: -25000,
+          kind: BakiTxnKind.received,
+          description: 'খাতা ছাড়া',
+          dateKey: '2026-12-22',
+          now: DateTime(2026, 12, 22, 11),
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        karim = (await bakiRepo.watchPeople(uid).first).single;
+        final txns3 = await bakiRepo.watchPersonTxns(uid, karim.id).first;
+        final unlinkedTxn = txns3.firstWhere((t) => t.amountPaisa == 25000);
+        expect(unlinkedTxn.hasLinkedLedgerEntry, isFalse);
+        expect(await currentBookCash(), 330000);
+
+        bakiRepo.updateTxn(
+          uid: uid,
+          person: karim,
+          previous: unlinkedTxn,
+          newAmountPaisa: 20000,
+          newDescription: 'খাতা ছাড়া আপডেট',
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(await currentBookCash(), 330000);
+
+        final txns4 = await bakiRepo.watchPersonTxns(uid, karim.id).first;
+        final unlinkedEdited = txns4.firstWhere((t) => t.id == unlinkedTxn.id);
+        bakiRepo.deleteTxn(uid: uid, person: karim, txn: unlinkedEdited);
+        await Future<void>.delayed(Duration.zero);
+        expect(await currentBookCash(), 330000);
+        await assertSummariesMatchRebuild();
+
+        // 5) Debo (payable) linked settle: edit & delete adjust khoroch & cash.
+        bakiRepo.addPersonWithTxn(
+          uid: uid,
+          name: 'মুদির দোকান',
+          phone: '',
+          note: 'বাকি',
+          amountPaisa: 50000,
+          direction: BakiDirection.debo,
+          dateKey: '2026-12-22',
+          now: DateTime(2026, 12, 22, 12),
+        );
+        await Future<void>.delayed(Duration.zero);
+        var shop = (await bakiRepo.watchPeople(uid).first).firstWhere(
+          (p) => p.name == 'মুদির দোকান',
+        );
+        bakiRepo.addTxnToPerson(
+          uid: uid,
+          person: shop,
+          amountPaisa: 30000,
+          deltaPaisa: 30000,
+          kind: BakiTxnKind.paid,
+          description: 'শোধ করলাম',
+          dateKey: '2026-12-22',
+          now: DateTime(2026, 12, 22, 12, 5),
+          linkedLedgerEntry: LedgerEntry(
+            id: '',
+            type: EntryType.khoroch,
+            amountPaisa: 30000,
+            description: 'বাকি শোধ · মুদির দোকান',
+            category: null,
+            source: PaymentSource.cash,
+            date: '2026-12-22',
+            monthKey: '2026-12',
+            createdAt: DateTime(2026, 12, 22, 12, 5),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(await currentBookCash(), 300000); // 3,300 - 300
+        shop = (await bakiRepo.watchPeople(uid).first).firstWhere(
+          (p) => p.id == shop.id,
+        );
+        final paidTxn = (await bakiRepo.watchPersonTxns(uid, shop.id).first)
+            .firstWhere((t) => t.kind == BakiTxnKind.paid);
+        bakiRepo.updateTxn(
+          uid: uid,
+          person: shop,
+          previous: paidTxn,
+          newAmountPaisa: 20000,
+          newDescription: 'শোধ করলাম',
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(await currentBookCash(), 310000); // 3,300 - 200
+        await assertSummariesMatchRebuild();
+
+        final paidEdited = (await bakiRepo.watchPersonTxns(uid, shop.id).first)
+            .firstWhere((t) => t.id == paidTxn.id);
+        bakiRepo.deleteTxn(uid: uid, person: shop, txn: paidEdited);
+        await Future<void>.delayed(Duration.zero);
+        expect(await currentBookCash(), 330000);
+        await assertSummariesMatchRebuild();
+      },
+    );
+
+    testWidgets(
+      'Baki delete dialog mentions linked খাতার লেখা ONLY when txn has a link',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final firestore = FakeFirebaseFirestore();
+        final ledgerRepo = FirestoreLedgerRepository(firestore: firestore);
+        final bakiRepo = FirestoreBakiRepository(
+          firestore: firestore,
+          clock: () => DateTime(2026, 12, 22, 10),
+        );
+        final authRepo = DemoAuthRepository(
+          initialUser: DemoAuthRepository.defaultDemoUser,
+        );
+        addTearDown(authRepo.dispose);
+
+        const uid = 'demo-rafi';
+        ledgerRepo.saveProfile(
+          uid,
+          const UserLedgerProfile(
+            displayName: 'রাফি',
+            openingCashPaisa: 300000,
+            openingDate: '2026-12-21',
+          ),
+        );
+        bakiRepo.addPersonWithTxn(
+          uid: uid,
+          name: 'করিম',
+          phone: '',
+          note: 'ধার',
+          amountPaisa: 100000,
+          direction: BakiDirection.pabo,
+          dateKey: '2026-12-22',
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              clockProvider.overrideWithValue(() => DateTime(2026, 12, 22, 10)),
+              authRepositoryProvider.overrideWithValue(authRepo),
+              ledgerRepositoryProvider.overrideWithValue(ledgerRepo),
+              bakiRepositoryProvider.overrideWithValue(bakiRepo),
+            ],
+            child: const MaterialApp(
+              locale: Locale('bn'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              home: BakiScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final person = (await bakiRepo.watchPeople(uid).first).single;
+        final initialTxn =
+            (await bakiRepo.watchPersonTxns(uid, person.id).first).single;
+
+        // 1) Long-press unlinked initial txn -> delete dialog must NOT mention খাতার লেখা.
+        await tester.longPress(find.byKey(ValueKey('baki_txn_${initialTxn.id}')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('baki_txn_menu_delete')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('খাতার লেখা'), findsNothing);
+        expect(
+          find.text('এই লেনদেনটি মুছে যাবে এবং বাকির হিসাব নতুন করে মিলবে।'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('বাতিল'));
+        await tester.pumpAndSettle();
+
+        // 2) Settle 400 with default toggle ON -> long-press linked txn -> dialog MUST mention খাতার লেখা.
+        await tester.tap(find.byKey(ValueKey('baki_settle_${person.id}')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('settle_keypad_4')));
+        await tester.tap(find.byKey(const ValueKey('settle_keypad_0')));
+        await tester.tap(find.byKey(const ValueKey('settle_keypad_0')));
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('settle_confirm_btn')));
+        await tester.pumpAndSettle();
+
+        final txns = await bakiRepo.watchPersonTxns(uid, person.id).first;
+        final linkedTxn = txns.firstWhere((t) => t.hasLinkedLedgerEntry);
+
+        await tester.longPress(find.byKey(ValueKey('baki_txn_${linkedTxn.id}')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('baki_txn_menu_delete')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('খাতার লেখাটিও মুছে যাবে'), findsOneWidget);
+        await tester.tap(find.text('বাতিল'));
+        await tester.pumpAndSettle();
+      },
+    );
+  });
+
+  group('E2E Follow-up Fix 2 — Seal denominator & openingDate bounds', () {
+    ReconciliationRecord sealOn(String date) => ReconciliationRecord(
+      date: date,
+      monthKey: DateKey.monthOf(date),
+      bookPaisa: 100000,
+      countedPaisa: 100000,
+      noteCounts: const {1000: 1},
+      sealed: true,
+      createdAt: DateKey.parse(date),
+    );
+
+    test(
+      'Y = inclusive days from max(openingDate, monthFirst) to min(today, monthLast); X & streak exclude pre-opening and future days',
+      () {
+        // Opening 2026-12-21, today 2026-12-22 -> Y = 2.
+        // Seals on Dec 20 (before opening), Dec 22 (valid), Dec 23 (future):
+        // X must be 1 (only Dec 22) and Y must be 2.
+        final decSummary = MilanCalculator.computeMonthSealSummary(
+          monthKey: '2026-12',
+          todayKey: '2026-12-22',
+          openingDate: '2026-12-21',
+          records: [
+            sealOn('2026-12-20'),
+            sealOn('2026-12-22'),
+            sealOn('2026-12-23'),
+          ],
+        );
+        expect(decSummary.daysPassed, 2);
+        expect(decSummary.sealedDaysCount, 1);
+        expect(decSummary.sealedDates, {'2026-12-22'});
+
+        // Demo data unchanged: opening 2026-10-01, today 2026-12-21 -> 1 / 21.
+        final demoSummary = MilanCalculator.computeMonthSealSummary(
+          monthKey: '2026-12',
+          todayKey: '2026-12-21',
+          openingDate: DemoSeedData.profile.openingDate,
+          records: [sealOn('2026-12-21')],
+        );
+        expect(demoSummary.daysPassed, 21);
+        expect(demoSummary.sealedDaysCount, 1);
+
+        // Past month starting mid-month: opening 2026-10-15 -> Oct 15..31 = 17 days.
+        final octSummary = MilanCalculator.computeMonthSealSummary(
+          monthKey: '2026-10',
+          todayKey: '2026-12-21',
+          openingDate: '2026-10-15',
+          records: [sealOn('2026-10-14'), sealOn('2026-10-15')],
+        );
+        expect(octSummary.daysPassed, 17);
+        expect(octSummary.sealedDaysCount, 1);
+
+        // Month completely before openingDate -> Y = 0, X = 0.
+        final beforeOpening = MilanCalculator.computeMonthSealSummary(
+          monthKey: '2026-09',
+          todayKey: '2026-12-21',
+          openingDate: '2026-10-01',
+          records: [sealOn('2026-09-25')],
+        );
+        expect(beforeOpening.daysPassed, 0);
+        expect(beforeOpening.sealedDaysCount, 0);
+
+        // Streak must never count days before openingDate or after today.
+        final streak = MilanCalculator.computeSealStreak(
+          todayKey: '2026-12-22',
+          openingDate: '2026-12-21',
+          records: [
+            sealOn('2026-12-19'),
+            sealOn('2026-12-20'),
+            sealOn('2026-12-21'),
+            sealOn('2026-12-22'),
+            sealOn('2026-12-23'),
+          ],
+        );
+        expect(streak, 2);
+      },
+    );
   });
 }

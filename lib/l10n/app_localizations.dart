@@ -1771,6 +1771,12 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এই লেনদেনটি মুছে যাবে এবং বাকির হিসাব নতুন করে মিলবে।'**
   String get bakiTxnDeleteConfirmBody;
+
+  /// No description provided for @bakiTxnDeleteConfirmLinkedBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই লেনদেনটি এবং এর সাথে যুক্ত খাতার লেখাটিও মুছে যাবে। বাকি ও খাতার হিসাব নতুন করে মিলবে।'**
+  String get bakiTxnDeleteConfirmLinkedBody;
 }
 
 class _AppLocalizationsDelegate

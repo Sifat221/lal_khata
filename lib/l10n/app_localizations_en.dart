@@ -922,4 +922,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bakiTxnDeleteConfirmBody =>
       'This transaction will be removed and the balance will recalculate.';
+
+  @override
+  String get bakiTxnDeleteConfirmLinkedBody =>
+      'This transaction and its linked ledger entry will both be removed. Your Baki and ledger totals will recalculate.';
 }

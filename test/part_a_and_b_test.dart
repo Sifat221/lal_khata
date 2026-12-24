@@ -626,7 +626,7 @@ void main() {
           initialUser: DemoAuthRepository.defaultDemoUser,
         );
         final ledgerRepo = InMemoryLedgerRepository();
-        final bakiRepo = InMemoryBakiRepository();
+        final bakiRepo = InMemoryBakiRepository(ledgerRepository: ledgerRepo);
         addTearDown(authRepo.dispose);
         addTearDown(ledgerRepo.dispose);
         addTearDown(bakiRepo.dispose);

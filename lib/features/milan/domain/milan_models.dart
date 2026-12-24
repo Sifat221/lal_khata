@@ -106,24 +106,35 @@ abstract final class MilanCalculator {
   }
 
   /// Summarizes a month's reconciliation records for `খণ্ডের যোগফল`.
+  ///
+  /// The denominator (`daysPassed`) is the inclusive number of calendar days
+  /// from `max(openingDate, firstDayOfMonth)` to `min(todayKey, lastDayOfMonth)`.
+  /// Sealed days before [openingDate] or after [todayKey] are never counted.
   static MonthSealSummary computeMonthSealSummary({
     required String monthKey,
     required String todayKey,
     required List<ReconciliationRecord> records,
+    String? openingDate,
   }) {
     final firstDay = DateKey.parseMonth(monthKey);
     final daysInMonth = DateKey.daysInMonth(firstDay.year, firstDay.month);
-    final todayMonthKey = DateKey.monthOf(todayKey);
+    final monthFirstKey = DateKey.firstDayOfMonth(monthKey);
+    final monthLastKey = DateKey.lastDayOfMonth(monthKey);
+    final effectiveOpening =
+        (openingDate != null && openingDate.isNotEmpty) ? openingDate : null;
 
-    final int daysPassed;
-    final monthCmp = monthKey.compareTo(todayMonthKey);
-    if (monthCmp < 0) {
-      daysPassed = daysInMonth;
-    } else if (monthCmp == 0) {
-      daysPassed = DateKey.parse(todayKey).day.clamp(0, daysInMonth);
-    } else {
-      daysPassed = 0;
-    }
+    final startKey =
+        (effectiveOpening != null &&
+            effectiveOpening.compareTo(monthFirstKey) > 0)
+        ? effectiveOpening
+        : monthFirstKey;
+    final endKey = todayKey.compareTo(monthLastKey) < 0
+        ? todayKey
+        : monthLastKey;
+
+    final int daysPassed = startKey.compareTo(endKey) > 0
+        ? 0
+        : DateKey.daysBetween(startKey, endKey) + 1;
 
     final sealedDates = <String>{};
     var unknownExpensePaisa = 0;
@@ -133,7 +144,11 @@ abstract final class MilanCalculator {
       if (rec.date.length < 7 || DateKey.monthOf(rec.date) != monthKey) {
         continue;
       }
-      if (rec.sealed && rec.date.compareTo(todayKey) <= 0) {
+      final isBeforeOpening =
+          effectiveOpening != null && rec.date.compareTo(effectiveOpening) < 0;
+      if (rec.sealed &&
+          !isBeforeOpening &&
+          rec.date.compareTo(todayKey) <= 0) {
         sealedDates.add(rec.date);
       }
       if (rec.adjustmentPaisa < 0) {
@@ -154,14 +169,22 @@ abstract final class MilanCalculator {
   }
 
   /// Computes the current consecutive streak of stamped days ending on
-  /// [todayKey] or yesterday. Returns `0` if neither today nor yesterday is stamped.
+  /// [todayKey] or yesterday. Days before [openingDate] or after [todayKey]
+  /// are never counted. Returns `0` if neither today nor yesterday is stamped.
   static int computeSealStreak({
     required String todayKey,
     required List<ReconciliationRecord> records,
+    String? openingDate,
   }) {
+    final effectiveOpening =
+        (openingDate != null && openingDate.isNotEmpty) ? openingDate : null;
     final sealedDates = <String>{
       for (final rec in records)
-        if (rec.sealed && rec.date.compareTo(todayKey) <= 0) rec.date,
+        if (rec.sealed &&
+            rec.date.compareTo(todayKey) <= 0 &&
+            (effectiveOpening == null ||
+                rec.date.compareTo(effectiveOpening) >= 0))
+          rec.date,
     };
 
     String cursor;

@@ -278,5 +278,6 @@
   "errorOpeningDateAfterEntries": "Entries exist on earlier dates, so the opening date cannot be moved later",
   "bakiTxnEditTitle": "Edit Transaction",
   "bakiTxnDeleteConfirmTitle": "Delete this transaction?",
-  "bakiTxnDeleteConfirmBody": "This transaction will be removed and the balance will recalculate."
+  "bakiTxnDeleteConfirmBody": "This transaction will be removed and the balance will recalculate.",
+  "bakiTxnDeleteConfirmLinkedBody": "This transaction and its linked ledger entry will both be removed. Your Baki and ledger totals will recalculate."
 }

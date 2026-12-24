@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/presentation/auth_providers.dart';
+import '../../ledger/presentation/ledger_providers.dart';
 import '../data/baki_repository.dart';
 import '../domain/baki_models.dart';
 
@@ -13,7 +14,10 @@ final bakiRepositoryProvider = Provider<BakiRepository>((ref) {
       clock: clock,
     );
   }
-  final repo = InMemoryBakiRepository(clock: clock);
+  final repo = InMemoryBakiRepository(
+    clock: clock,
+    ledgerRepository: ref.watch(ledgerRepositoryProvider),
+  );
   ref.onDispose(repo.dispose);
   return repo;
 });

@@ -134,6 +134,7 @@ class BakiTxn {
     required this.description,
     required this.date,
     required this.createdAt,
+    this.ledgerEntryId,
   });
 
   final String id;
@@ -144,6 +145,13 @@ class BakiTxn {
   final String date; // YYYY-MM-DD
   final DateTime createdAt;
 
+  /// Optional ID of the linked document in `users/{uid}/entries/{id}` created
+  /// when "আজকের খাতাতেও লিখুন" was ON during settlement.
+  final String? ledgerEntryId;
+
+  bool get hasLinkedLedgerEntry =>
+      ledgerEntryId != null && ledgerEntryId!.isNotEmpty;
+
   Map<String, Object?> toFirestore() {
     return {
       'amountPaisa': amountPaisa,
@@ -152,12 +160,15 @@ class BakiTxn {
       'description': description,
       'date': date,
       'createdAt': Timestamp.fromDate(createdAt),
+      if (ledgerEntryId != null && ledgerEntryId!.isNotEmpty)
+        'ledgerEntryId': ledgerEntryId,
     };
   }
 
   factory BakiTxn.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data() ?? const <String, dynamic>{};
     final created = data['createdAt'];
+    final rawLinkedId = data['ledgerEntryId'] as String?;
     return BakiTxn(
       id: doc.id,
       amountPaisa: (data['amountPaisa'] as num?)?.toInt() ?? 0,
@@ -168,6 +179,9 @@ class BakiTxn {
       createdAt: created is Timestamp
           ? created.toDate()
           : DateTime.fromMillisecondsSinceEpoch(0),
+      ledgerEntryId: (rawLinkedId != null && rawLinkedId.isNotEmpty)
+          ? rawLinkedId
+          : null,
     );
   }
 }
