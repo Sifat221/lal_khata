@@ -1,99 +1,191 @@
-# Lal Khata (লাল খাতা)
+<div align="center">
 
-A Bangla-first, cloth-bound daily money-book app built with Flutter and Firebase.
+# লাল খাতা - Lal Khata
 
-- **One page = one day (পাতা)**, **one month = one volume (খণ্ড)**
-- Authentic red-cloth cover, ruled ledger paper (`নং | বিবরণ | জমা | খরচ`), carry row (`পূর্বের জের`), daily totals (`আজকের যোগফল`), and closing balance (`পরের পাতায় জের`)
-- **Integer poisha** money arithmetic (`int amountPaisa`, never `double`) with Bangla digits, `৳`, and Indian grouping (`১২,৩৪,৫৬৭`)
-- Offline-first Firestore writes (persistent cache enabled; `WriteBatch.commit()` is never awaited for normal writes, with localized Bangla error snackbars)
-- Bundled offline `Tiro Bangla` & `Hind Siliguri` fonts (`assets/fonts/`, runtime font fetching disabled)
-- Bangla (`bn`) default localization with live `বাংলা / English` switching and zero hard-coded widget strings
+**A ledger-book money app: one page per day, one khata per month.**
+
+![Flutter](https://img.shields.io/badge/Flutter-3.50.0-02569B?style=flat&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-3.14.0-0175C2?style=flat&logo=dart&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-3.12.1-FFCA28?style=flat&logo=firebase&logoColor=black)
+![Riverpod](https://img.shields.io/badge/Riverpod-2.6.1-2D7FF9?style=flat)
+![Android](https://img.shields.io/badge/Android-API%2024%2B-3DDC84?style=flat&logo=android&logoColor=white)
+
+</div>
 
 ---
 
-## Screens & Features
+## About
 
-1. **Sign In (`/sign-in`) & Onboarding (`/welcome`)** — Email/Password sign-in, sign-up (`নতুন খাতা খুলুন`), `"পাসওয়ার্ড ভুলে গেছেন?"` reset dialog, Google Sign-In, Bangla Firebase error table, and first-time `/welcome` onboarding collecting name + three opening balances (`হাতে নগদ`, `বিকাশ`, `কার্ড`, with shared Bangla keypad) to create `users/{uid}` and save `openingDate`.
-2. **Cover (`/cover`)** — Maroon cloth weave, gold stitched spine, double gold frame, solid gold swallowtail ribbon, cream label card (`নাম` opens Settings, `খণ্ড` opens Volume Summary, `পাতা` opens Date-Jump & Search), scrollable past-months shelf (`পুরনো খাতা`, opening each month's first page), outlined gold **`বাজারের ফর্দ`** CTA above gold **`আজকের পাতা খুলুন`**, and debug-only long-press title `"Load demo data"`.
-3. **Today's Page (`/page/:date`)** — Custom ruled ledger (no `DataTable`), tappable `পাতা ২১` badge (`তারিখে যান` + 12-month search), `পূর্বের জের`, tap row to edit, swipe-to-delete with Undo, 250 ms fade-in for newly written rows, blank ruled filler lines, footer totals, floating `লিখুন` pill, 350 ms 3D perspective page-turn animation around the left spine (falling back to 200 ms slide when `MediaQuery.disableAnimations` is true) capped at tomorrow, and dedicated empty/loading/error states.
-4. **Volume Summary (`/month/:yyyy-mm`, full-screen)** — `খণ্ডের যোগফল` with `‹ ›` month navigation, `শুরুর জের / মোট জমা / মোট খরচ / শেষ জের`, `খরচের খাত` category breakdown with counts and Bangla percentages (uncategorized expenses grouped in `অন্যান্য`), `কোথায় কত` source table (`হাতে নগদ`, `বিকাশ`, `কার্ড`), **`হিসাব মিলান` (`সিলের খাতা`)** table (`সিল দেওয়া দিন`, `অজানা খরচ`, `অজানা জমা`) + interactive 28–31 day seal circles strip, and `প্রথম পাতা খুলুন`.
-5. **Bazar List (`/list`, full-screen)** — `বাজারের ফর্দ` ruled shopping checklist (`users/{uid}/listItems`), swipe-to-delete, Bangla keypad optional estimated price, pinned `আনুমানিক মোট` footer, and `বাজার শেষ, খাতায় লিখুন` prefilled handoff into Write (removing checked items after save while keeping unchecked items).
-6. **Date-Jump & Search (`তারিখে যান`)** — Paper bottom sheet with month calendar (entry ink dots, today ring, `আজ` button, disabled dates before opening date or after tomorrow) and 12-month in-memory Bangla/English case-insensitive search (newest first, up to 50 results).
-7. **Write Entry (`/write` & `/write?edit=id`)** — `জমা | খরচ` toggle, header paste-only **`মেসেজ থেকে লিখুন`** bKash SMS parser (never reads SMS inbox / zero SMS permissions), underlined `বিবরণ` (200-char max), large `৳` display (up to `৳ ৯,৯৯,৯৯,৯৯৯.৯৯`), optional deselectable category chips, source selector (`হাতে নগদ | বিকাশ | কার্ড`), custom Bangla keypad with poisha decimal support, tappable date caption picker, edit mode (`লেখা সম্পাদনা`, `সংরক্ষণ করুন`, delete confirmation), and atomic cross-month summary updates.
-8. **Baki (`/baki`)** — Person ledger with `মোট পাবো` / `মোট দেবো` cards, net line, `সবাই | পাবো | দেবো` filter, expandable person cards with history, `তাগাদা পাঠান` (`sms:` reminder, disabled when phone is empty), `টাকা পেলাম` (for পাবো) / `শোধ করলাম` & `আরও বাকি` (for দেবো), Bangla keypad settle sheet with `সব টাকা মিটিয়ে দিন` and overpay guard (`বাকির চেয়ে বেশি লেখা যাবে না`), settled people archive/delete support, and long-press menu (`সম্পাদনা`, `আর্কাইভ করুন`, `মুছে ফেলুন`).
-9. **Hisab Milan (`/milan`)** — Cash-in-hand reconciliation (`খাতায় আছে` vs `আপনি গুনলেন`), consecutive seal streak line (`টানা X দিন সিল দিয়েছেন`), ruled note counter (`১০০০`, `৫০০`, `১০০`, `৫০`, `২০`, `১০`), shortfall/surplus adjustment buttons (`অজানা খরচ হিসেবে লিখুন` / `অজানা জমা হিসেবে লিখুন`, storing `adjustmentPaisa`), and animated drop-in rubber-stamp seal (`হিসাব মিলেছে`, `সিল দিন`, `HapticFeedback.heavyImpact()`).
-10. **Khata Settings Sheet** — Scrollable paper sheet in 4 sections:
-   - **ভাষা**: `বাংলা / English` switch
-   - **নিরাপত্তা**: **অ্যাপ লক** (`local_auth` + `shared_preferences`, device PIN/pattern/biometrics, locks on start and >30s background) & **রোজ মনে করিয়ে দিন** (`flutter_local_notifications`, default `৯:০০ রাত`, permission requested only when enabled)
-   - **শুরুর টাকা**: Edit starting `হাতে নগদ`, `বিকাশ`, `কার্ড` amounts with the Bangla keypad (preserving `openingDate`)
-   - **অ্যাকাউন্ট**: `বেরিয়ে যান` (invalidating all user caches) & `অ্যাকাউন্ট মুছে ফেলুন` (chunked ≤400-op Firestore cleanup + Auth deletion with `requires-recent-login` handling)
+**Lal Khata (লাল খাতা)** is modeled after the traditional South Asian red cloth-bound accounting ledger. Every day is a single ruled page (**পাতা**) and every calendar month is its own volume (**খণ্ড**) stacked on the cover shelf. Each page starts with the carried-forward balance (**পূর্বের জের**), lists money in (**জমা**, green) and money out (**খরচ**, red), and closes with the next page's carry (**পরের পাতায় জের**).
+
+---
+
+## Features
+
+### 📖 Daily Ledger & Monthly Volumes
+- **Daily page & carry forward:** Ruled ledger (`নং | বিবরণ | জমা | খরচ`) with tap-to-edit, swipe-to-delete with Undo, page-turn animation (respecting `MediaQuery.disableAnimations`), and a **তারিখে যান** calendar & 12-month search sheet.
+- **Month summary (খণ্ডের যোগফল):** Opening/closing carry, expense category breakdown (`খরচের খাত`), payment source totals (`হাতে নগদ`, `বিকাশ`, `কার্ড`), and a monthly seal log with day circles.
+- **Real-calendar behaviour:** Day, month, and year rollovers plus leap years refresh live across midnight and app resume via a single `clockProvider` (with debug-only fake clock support).
+
+### 🤝 Baki & Cash Reconciliation
+- **Baki (বাকির খাতা):** Track receivable (`পাবো`) and payable (`দেবো`) balances per person with SMS reminders (`তাগাদা পাঠান`), keypad settle with overpay guard, single-transaction edit/delete, and an optional linked cash-book entry (`আজকের খাতাতেও লিখুন`) kept in sync in the same `WriteBatch`.
+- **Hisab Milan (হিসাব মিলান):** Count cash notes (`১০০০`–`১০`) against book cash, record unknown shortfall/surplus adjustments (`অজানা খরচ` / `অজানা জমা`), and stamp the daily seal (`সিল`) with a consecutive-day streak.
+
+### 🛒 Everyday Helpers & Security
+- **Bazar list (বাজারের ফর্দ):** Ruled shopping checklist with optional estimated prices that opens the Write screen prefilled (`খরচ`, `বাজার`, combined memo and total) and removes checked items after saving.
+- **Write from SMS (মেসেজ থেকে লিখুন):** Paste-only local parser for bKash, Nagad, and Rocket style messages—ignores fee and balance lines, requests no SMS permission, and never stores pasted text.
+- **Offline-first & Bangla-first:** Cloud Firestore persistent cache updates the UI immediately without awaiting server ack; Bangla (`bn`) is default with `en` available, using Bangla digits, `৳` Indian grouping (`১২,৩৪,৫৬৭`), and bundled Bangla fonts.
+- **App lock & daily reminder:** Biometric/PIN lock (`local_auth`) on startup and after >30 seconds in background, toggling Android `FLAG_SECURE` to hide the app-switcher preview only while enabled, plus an optional daily local reminder.
+
+---
+
+## Tech Stack
+
+| Layer | Choice |
+| --- | --- |
+| Framework & Language | Flutter 3.50.0 / Dart 3.14.0 (`sdk: ^3.14.0`) |
+| State Management | `flutter_riverpod` (`^2.6.1`, no codegen) |
+| Navigation | `go_router` (`^14.8.1`, `ShellRoute` bottom navigation) |
+| Authentication | `firebase_auth` (`^5.5.1`) + `google_sign_in` (`^6.2.2`) — Email/Password & Google |
+| Database & Offline Sync | `cloud_firestore` (`^5.6.5`, offline persistence enabled) |
+| Device Lock & Storage | `local_auth` (`^2.3.0`), `shared_preferences` (`^2.5.3`), Android `FLAG_SECURE` channel |
+| Local Notifications | `flutter_local_notifications` (`^19.4.2`) + `timezone` (`^0.10.1`) |
+| Localization & Intents | `flutter_localizations`, `intl` + ARB (`bn` default, `en`), `url_launcher` (`^6.3.1`) |
+| Typography | Bundled `Tiro Bangla` & `Hind Siliguri` (`assets/fonts/`, runtime fetching disabled) |
+
+---
+
+## Project Structure
+
+```text
+lib/
+├── core/
+│   ├── config/        # Runtime flags (FAKE_TODAY, USE_EMULATOR, DEMO_MODE) & Firebase bootstrap
+│   ├── data/          # Debug-only demo seed dataset
+│   ├── routing/       # GoRouter config, auth/welcome gate & bottom-nav shell
+│   ├── theme/         # KhataColors paper-and-ink palette & bundled typography
+│   ├── utils/         # App clock, DateKey helpers & Bangla money/date formatters
+│   └── widgets/       # PaperScaffold, KhataHeader, LedgerTable, BanglaKeypad, animations
+├── features/
+│   ├── auth/          # Sign-in, sign-up, Google auth & first-time /welcome onboarding
+│   ├── baki/          # Person receivable/payable ledger, settle sheet & txn edit/delete
+│   ├── bazar_list/    # Ruled shopping checklist & prefilled Write handoff
+│   ├── cover/         # Cloth-bound cover, past-months shelf & Khata settings sheet
+│   ├── ledger/        # Daily ledger page, carry calculator, date-jump & 12-month search
+│   ├── milan/         # Note counter, cash reconciliation, seal & streak logic
+│   ├── month/         # Full-screen monthly volume summary & seal day circles
+│   ├── reminders/     # Daily local notification scheduling
+│   ├── security/      # Biometric/PIN App Lock & Android FLAG_SECURE bridge
+│   └── write/         # Create/edit ledger entry & paste-only mobile money SMS parser
+└── l10n/              # Bangla (bn) & English (en) ARB files and generated localizations
+```
+
+### Key Design Decisions
+- **Integer poisha money:** Every amount is stored and computed as `int` poisha (`100` poisha = `৳ 1`), never `double`.
+- **Local date strings:** Dates are stored as local-calendar `YYYY-MM-DD` strings (`DateKey`) to avoid timezone rollover drift.
+- **Atomic `monthSummaries`:** Entry creates, edits, deletes, and linked Baki edits/deletes update `monthSummaries/{YYYY-MM}` via `FieldValue.increment` inside the same `WriteBatch`.
+- **Non-blocking offline writes:** Normal `WriteBatch.commit()` calls are never awaited on UI paths so offline writes reflect immediately, surfacing localized snackbars on failure.
+- **Owner-only security rules:** `firestore.rules` enforces `request.auth.uid == userId` with field type, range, and length validation across all subcollections.
+
+```mermaid
+flowchart LR
+  UI["UI Screens"] --> Providers["Riverpod Providers"]
+  Providers --> Repos["Repositories"]
+  Repos --> Firestore["Cloud Firestore & Offline Cache"]
+```
 
 ---
 
 ## Getting Started
 
-### 1. Install dependencies & generate localizations
+### Prerequisites
+- Flutter 3.50+ and Dart 3.14+
+- Android SDK (API 24+) and JDK 17+
+- Firebase CLI and FlutterFire CLI (`dart pub global activate flutterfire_cli`)
+
+### 1. Clone & Install
 
 ```bash
+git clone https://github.com/Sifat221/lal_khata.git
+cd lal_khata
 flutter pub get
 flutter gen-l10n
 ```
 
-### 2. Run in Debug Preview Mode with `FAKE_TODAY` (no Firebase credentials required)
+### 2. Firebase Setup
+`android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist` are gitignored and **not committed** to this repository. Generate them for your own project:
 
-In **debug builds** (`kDebugMode`), pass `--dart-define=FAKE_TODAY=2026-12-21` so `clockProvider` pins "today" to **21 December 2026** (release builds always ignore `FAKE_TODAY`). When `flutterfire configure` has not been run yet, tap **`ডেমো খাতা খুলুন`** on the sign-in screen to inspect the 21 Dec 2026 verification dataset (`পাতা ২১ / ৩১`, Dec monthly `জমা ১০,০০০`, `খরচ ১,৫৫০`, today carry `১৩,৮৫০`, today জমা `৫,০০০`, today খরচ `৪০০`, closing `১৮,৪৫০`, book cash `২,৮৫০`, Baki `২,৩০০` / `৮০০`, counted cash `২,৮০০`):
+1. Create a Firebase project in the Firebase Console.
+2. Enable **Email/Password** and **Google** under **Authentication → Sign-in method**.
+3. Create a **Cloud Firestore** database.
+4. Configure FlutterFire from the project root (generates `lib/firebase_options.dart` and `android/app/google-services.json`):
+   ```bash
+   flutterfire configure --project=YOUR_PROJECT_ID
+   ```
+5. Register your Android debug (and release) SHA-1 / SHA-256 fingerprints in **Firebase Console → Project settings → Android app** for Google Sign-In.
+6. Deploy Firestore security rules:
+   ```bash
+   firebase deploy --only firestore:rules --project YOUR_PROJECT_ID
+   ```
+
+### 3. Run & Build
 
 ```bash
+# Standard debug run
+flutter run
+
+# Debug-only flags (ignored automatically in release builds)
 flutter run --dart-define=FAKE_TODAY=2026-12-21
-```
+flutter run --dart-define=DEMO_MODE=true --dart-define=FAKE_TODAY=2026-12-21
 
-### 3. Run against the Local Firebase Emulator Suite
-
-```bash
-firebase emulators:start
+# Run against local Firebase Emulator Suite (Auth :9099, Firestore :8080)
+firebase emulators:start --project YOUR_PROJECT_ID
 flutter run --dart-define=USE_EMULATOR=true --dart-define=FAKE_TODAY=2026-12-21
+
+# Build release APK
+flutter build apk --release
 ```
 
-After signing in and completing `/welcome`, **long-press `লাল খাতা`** on the Cover screen (debug builds only) to seed the 21 December 2026 demo dataset into Firestore and rebuild `monthSummaries`.
-
-### 4. Connect a Real Firebase Project & Deploy Security Rules
-
-```bash
-flutterfire configure
-firebase deploy --only firestore:rules
-```
-
-> **Important:** `firestore.rules` validates owner-only writes on all collections including `users/{uid}` delete, `people/{personId}/txns/{txnId}` create & update, `reconciliations/{dateId}`, and `users/{uid}/listItems/{itemId}` (`বাজারের ফর্দ`). Run `firebase deploy --only firestore:rules` before shipping.
+> **Note:** `FAKE_TODAY`, `USE_EMULATOR`, and `DEMO_MODE` are strictly debug-only flags and are ignored when `kReleaseMode` is true.
 
 ---
 
-## Still Needs a Real-Device Check
-
-Verify these on a physical Android phone signed with your release keystore before shipping:
-- **Google sign-in** (with release SHA-1 & SHA-256 registered in Firebase Console)
-- **Daily reminder notification after reboot** (Android 13+ permission + post-reboot delivery)
-- **App lock and Recents preview** (biometric/PIN unlock, >30s background relock, `FLAG_SECURE` hides Recents when ON and allows screenshots when OFF)
-- **Real bKash SMS paste** (test Received, Send Money, Cash Out, Payment against live carrier templates)
-- **Airplane-mode sync** (write entries & stamp Milan offline, restart offline, then reconnect and verify Firestore sync)
-- **Account delete on a throwaway account** (re-auth prompt -> all Firestore docs & Auth user removed)
-
----
-
-## Verification & Build
+## Testing
 
 ```bash
 flutter analyze
 flutter test
-flutter build apk
 ```
 
-Test suites:
-- [test/money_formatter_test.dart](test/money_formatter_test.dart) — Poisha formatting, Indian grouping, Bangla digits, parsing
-- [test/ledger_calculator_test.dart](test/ledger_calculator_test.dart) — Carry, totals, book cash, `monthSummaryDelta`, `summarizePerson`
-- [test/firestore_repository_test.dart](test/firestore_repository_test.dart) — `fake_cloud_firestore` sync vs `rebuildMonthSummaries()`, Baki & Milan persistence
-- [test/reconciliation_test.dart](test/reconciliation_test.dart) — Hisab Milan calculation & seal matching
-- [test/time_rollover_test.dart](test/time_rollover_test.dart) — Year rollover (`2026-12-31` -> `2027-01-01`), leap year (`2028-02-29`), multi-month shelf scroll, midnight/resume rollover
-- [test/widget_test.dart](test/widget_test.dart) — Core screens, auth errors, `/welcome`, edit/delete, Baki keypad settle & overpay guard, Milan, `1.3x` text scale on `360x800` & `430x932`
-- [test/part_a_and_b_test.dart](test/part_a_and_b_test.dart) — Demo Dec summary (`১০,০০০` / `১,৫৫০` / `১৮,৪৫০`), `খরচের খাত` percentages, B2 date-jump & search, B3 App Lock logic, B4 opening balance carry updates, B5 >400-doc multi-batch account delete & `requires-recent-login`, B6 daily reminder, multi-user sign-out isolation, empty states, and extreme amount/text overflow tests
-- [test/part_c_features_test.dart](test/part_c_features_test.dart) — C1 page-turn & seal drop math + `disableAnimations` fallback, C2 seal streak + month seal log + day circles, C3 `বাজারের ফর্দ` CRUD/delete-account/prefilled Write handoff, and C4 paste-only bKash SMS parser & sheet UI
-- [test/qa_audit_test.dart](test/qa_audit_test.dart) & [test/audit_followup_test.dart](test/audit_followup_test.dart) — Release-flag guards, 500-sequence carry property tests, full light/dark/1.5x layout matrix, re-auth-first account delete, opening-date guards, single Baki txn edit/delete, `FLAG_SECURE` sync, and spec-aligned demo data verification
+- **101 passing tests** across 11 test files under `test/`, covering integer-poisha formatting, 500-sequence carry-chain property tests, cross-month & leap-year rollovers, linked Baki/ledger consistency, seal bounds, SMS parsing, layout/accessibility matrices, and the full 12-step real-app end-to-end journey test (`test/e2e_journey_test.dart`).
+- **Firestore rules testing:** `firestore.rules` can be exercised locally against the Firebase Emulator Suite (`firebase emulators:exec --only firestore --project YOUR_PROJECT_ID "<your-rules-test-command>"`). No Node test harness script is committed in the repo; a 16-case emulator rules suite covering auth isolation, field validation, linked Baki/ledger batches, and account deletion was run against `firestore.rules`.
+
+---
+
+## Status & Roadmap
+
+**Current status:** Personal-use build. Core flows are covered by automated unit, widget, E2E, and emulator rules tests, but the following still require manual verification on a physical Android device:
+
+- Google Sign-In with a release keystore and registered release SHA-1 / SHA-256
+- Daily reminder notification delivery after a device reboot (Android 13+)
+- Hardware biometric/PIN App Lock and Recents preview hiding (`FLAG_SECURE`)
+- Live carrier bKash, Nagad, and Rocket SMS paste templates
+- Real wall-clock midnight rollover, airplane-mode sync/reconnect, and account deletion on a throwaway Firebase account
+
+**Known limitations:**
+- Nagad, Rocket, and Bangla SMS parser templates have not been verified against real carrier messages.
+- The Android release build currently uses a placeholder `applicationId` (`com.example.lal_khata`) and `debug` signing config, so it is not Play Store ready.
+
+**Roadmap:**
+- Monthly PDF summary export & share
+- Recurring entries
+- Play Store release (final `applicationId` and release signing keystore)
+
+---
+
+## Documentation, Author & License
+
+- Architecture & design trade-offs: [DECISIONS.md](DECISIONS.md)
+- Independent QA audit report: [AUDIT_REPORT.md](AUDIT_REPORT.md)
+- **Author:** [Sifat](https://github.com/Sifat221)
+- **License:** All rights reserved until a license is added.
