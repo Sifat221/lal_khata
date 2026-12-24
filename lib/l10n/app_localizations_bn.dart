@@ -1,0 +1,918 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Bengali Bangla (`bn`).
+class AppLocalizationsBn extends AppLocalizations {
+  AppLocalizationsBn([String locale = 'bn']) : super(locale);
+
+  @override
+  String get appTitle => 'লাল খাতা';
+
+  @override
+  String get coverSubtitleEn => 'LAL KHATA';
+
+  @override
+  String get coverTagline => 'আপনার হিসাব, আপনার খাতায়';
+
+  @override
+  String get coverLabelName => 'নাম';
+
+  @override
+  String get coverLabelVolume => 'খণ্ড';
+
+  @override
+  String get coverLabelPage => 'পাতা';
+
+  @override
+  String get coverDefaultName => 'রাফি';
+
+  @override
+  String get coverOldBooks => 'পুরনো খাতা';
+
+  @override
+  String get coverOpenTodayButton => 'আজকের পাতা খুলুন';
+
+  @override
+  String get coverAccountSheetTitle => 'খাতার সেটিংস';
+
+  @override
+  String get coverLanguageLabel => 'ভাষা';
+
+  @override
+  String get coverLangBangla => 'বাংলা';
+
+  @override
+  String get coverLangEnglish => 'English';
+
+  @override
+  String get coverSignOutButton => 'বেরিয়ে যান';
+
+  @override
+  String get coverLoadDemoTitle => 'ডেমো ডেটা লোড করবেন?';
+
+  @override
+  String get coverLoadDemoBody =>
+      '২১ ডিসেম্বর ২০২৬-এর নমুনা এন্ট্রি, বাকি এবং মাসিক যোগফল আপনার খাতায় লেখা হবে।';
+
+  @override
+  String get coverLoadDemoConfirm => 'ডেমো ডেটা লোড করুন';
+
+  @override
+  String get coverLoadDemoSuccess => 'ডেমো ডেটা লোড হয়েছে';
+
+  @override
+  String get welcomeTitle => 'স্বাগতম';
+
+  @override
+  String get welcomeSubtitle => 'আপনার নতুন লাল খাতা শুরু করুন';
+
+  @override
+  String get welcomeNameLabel => 'আপনার নাম';
+
+  @override
+  String get welcomeNameHint => 'যেমন: রাফি';
+
+  @override
+  String get welcomeOpeningSection => 'শুরুর ব্যালেন্স (ঐচ্ছিক)';
+
+  @override
+  String get welcomeOpeningCash => 'হাতে নগদ';
+
+  @override
+  String get welcomeOpeningBkash => 'বিকাশ';
+
+  @override
+  String get welcomeOpeningCard => 'কার্ড';
+
+  @override
+  String get welcomeStartButton => 'খাতা শুরু করুন';
+
+  @override
+  String get navToday => 'আজ';
+
+  @override
+  String get navBaki => 'বাকি';
+
+  @override
+  String get navMilan => 'মিলান';
+
+  @override
+  String get navKhata => 'খাতা';
+
+  @override
+  String get todaysPageTitle => 'আজকের পাতা';
+
+  @override
+  String get otherDayPageTitle => 'খাতার পাতা';
+
+  @override
+  String pageBadge(String day) {
+    return 'পাতা $day';
+  }
+
+  @override
+  String get colNo => 'নং';
+
+  @override
+  String get colDescription => 'বিবরণ';
+
+  @override
+  String get colJoma => 'জমা';
+
+  @override
+  String get colKhoroch => 'খরচ';
+
+  @override
+  String get carryForwardLabel => 'পূর্বের জের';
+
+  @override
+  String get todaysTotalLabel => 'আজকের যোগফল';
+
+  @override
+  String get daysTotalLabel => 'দিনের যোগফল';
+
+  @override
+  String get nextPageCarryLabel => 'পরের পাতায় জের';
+
+  @override
+  String get writeFabLabel => 'লিখুন';
+
+  @override
+  String get entryDeleted => 'লেখা মুছে ফেলা হয়েছে';
+
+  @override
+  String get undo => 'ফিরিয়ে আনুন';
+
+  @override
+  String get deleteAction => 'মুছুন';
+
+  @override
+  String get pageEmptyTitle => 'এই পাতায় এখনো কোনো লেখা নেই';
+
+  @override
+  String get pageEmptySubtitle =>
+      'নিচের \"লিখুন\" বোতামে চাপ দিয়ে প্রথম হিসাব লিখুন';
+
+  @override
+  String get pageTomorrowLimit => 'আগামীকালের পরের পাতা এখনো খোলা হয়নি';
+
+  @override
+  String get retryButton => 'আবার চেষ্টা করুন';
+
+  @override
+  String get newEntryTitle => 'নতুন লেখা';
+
+  @override
+  String get editEntryTitle => 'লেখা সম্পাদনা';
+
+  @override
+  String writeSubtitleToday(String day) {
+    return 'পাতা $day · আজ';
+  }
+
+  @override
+  String writeSubtitleDate(String day, String dateLabel) {
+    return 'পাতা $day · $dateLabel';
+  }
+
+  @override
+  String get typeJoma => 'জমা';
+
+  @override
+  String get typeKhoroch => 'খরচ';
+
+  @override
+  String get descriptionLabel => 'বিবরণ';
+
+  @override
+  String get descriptionHint => 'যেমন: দুপুরের খাবার';
+
+  @override
+  String get amountLabel => 'টাকার অঙ্ক';
+
+  @override
+  String get catFood => 'খাবার';
+
+  @override
+  String get catTransport => 'যাতায়াত';
+
+  @override
+  String get catBill => 'বিল';
+
+  @override
+  String get catEducation => 'পড়াশোনা';
+
+  @override
+  String get catBazar => 'বাজার';
+
+  @override
+  String get catMedicine => 'ঔষধ';
+
+  @override
+  String get catOther => 'অন্যান্য';
+
+  @override
+  String get sourceCash => 'হাতে নগদ';
+
+  @override
+  String get sourceBkash => 'বিকাশ';
+
+  @override
+  String get sourceCard => 'কার্ড';
+
+  @override
+  String writeFooterNote(String day, String dateText) {
+    return 'পাতা $day-এ লেখা হবে · $dateText';
+  }
+
+  @override
+  String get writeSubmitButton => 'খাতায় লিখুন';
+
+  @override
+  String get writeSaveChangesButton => 'সংরক্ষণ করুন';
+
+  @override
+  String get writeDeleteConfirmTitle => 'লেখাটি মুছে ফেলবেন?';
+
+  @override
+  String get writeDeleteConfirmBody =>
+      'এই লেখাটি খাতা থেকে মুছে যাবে এবং যোগফল নতুন করে হিসাব হবে।';
+
+  @override
+  String get writeDeleteConfirmAction => 'মুছে ফেলুন';
+
+  @override
+  String get writeChangeDateTooltip => 'তারিখ বদলান';
+
+  @override
+  String get errorEnterDescription => 'বিবরণ লিখুন';
+
+  @override
+  String get errorEnterAmount => 'টাকার অঙ্ক লিখুন';
+
+  @override
+  String get bakiTitle => 'বাকির খাতা';
+
+  @override
+  String get bakiSubtitle => 'পাবো আর দেবো, এক জায়গায়';
+
+  @override
+  String get bakiTotalPabo => 'মোট পাবো';
+
+  @override
+  String get bakiTotalDebo => 'মোট দেবো';
+
+  @override
+  String bakiNetMoreReceive(String amount) {
+    return 'নিট: $amount টাকা বেশি পাবেন';
+  }
+
+  @override
+  String bakiNetMorePay(String amount) {
+    return 'নিট: $amount টাকা বেশি দেবেন';
+  }
+
+  @override
+  String get bakiNetBalanced => 'নিট: সব হিসাব সমান';
+
+  @override
+  String get bakiFilterAll => 'সবাই';
+
+  @override
+  String get bakiFilterPabo => 'পাবো';
+
+  @override
+  String get bakiFilterDebo => 'দেবো';
+
+  @override
+  String get bakiTagPabo => 'পাবো';
+
+  @override
+  String get bakiTagDebo => 'দেবো';
+
+  @override
+  String bakiDaysAgo(String days) {
+    return '$days দিন ধরে';
+  }
+
+  @override
+  String get bakiOngoing => 'এখনও চলছে';
+
+  @override
+  String get bakiSendReminder => 'তাগাদা পাঠান';
+
+  @override
+  String get bakiNoPhoneTooltip => 'তাগাদা পাঠাতে ফোন নম্বর যোগ করুন';
+
+  @override
+  String get bakiMoneyReceived => 'টাকা পেলাম';
+
+  @override
+  String get bakiMoneyPaid => 'শোধ করলাম';
+
+  @override
+  String get bakiAddMore => 'আরও বাকি';
+
+  @override
+  String bakiAddMoreTitle(String name) {
+    return '$name · আরও বাকি';
+  }
+
+  @override
+  String bakiReminderSmsBody(String name, String amount) {
+    return 'আসসালামু আলাইকুম $name, লাল খাতার হিসাব অনুযায়ী আপনার কাছে ৳ $amount বাকি আছে। সুবিধামতো পরিশোধ করলে কৃতজ্ঞ থাকব।';
+  }
+
+  @override
+  String get bakiSmsError => 'SMS অ্যাপ খোলা যায়নি';
+
+  @override
+  String get bakiEmptyState => 'এখনো কোনো বাকি লেখা হয়নি';
+
+  @override
+  String get bakiAddTitle => 'নতুন বাকি যোগ করুন';
+
+  @override
+  String get bakiEditPersonTitle => 'তথ্য সম্পাদনা';
+
+  @override
+  String get bakiPersonNameLabel => 'ব্যক্তি বা দোকানের নাম';
+
+  @override
+  String get bakiPersonNameHint => 'যেমন: তানভীর ভাই';
+
+  @override
+  String get bakiPhoneLabel => 'ফোন নম্বর (ঐচ্ছিক)';
+
+  @override
+  String get bakiPhoneHint => '01XXXXXXXXX';
+
+  @override
+  String get bakiNoteLabel => 'বিবরণ';
+
+  @override
+  String get bakiNoteHint => 'যেমন: মেসের বাজার';
+
+  @override
+  String get bakiDirectionLabel => 'ধরন';
+
+  @override
+  String get bakiSaveButton => 'সংরক্ষণ করুন';
+
+  @override
+  String get bakiCancelButton => 'বাতিল';
+
+  @override
+  String get bakiSettleTitle => 'বাকি পরিশোধ';
+
+  @override
+  String bakiSettlePromptPabo(String name) {
+    return '$name-এর কাছ থেকে কত টাকা পেলেন?';
+  }
+
+  @override
+  String bakiSettlePromptDebo(String name) {
+    return '$name-কে কত টাকা শোধ করলেন?';
+  }
+
+  @override
+  String get bakiSettleFullButton => 'সব টাকা মিটিয়ে দিন';
+
+  @override
+  String get bakiOverpayError => 'বাকির চেয়ে বেশি লেখা যাবে না';
+
+  @override
+  String get bakiSettleConfirm => 'নিশ্চিত করুন';
+
+  @override
+  String get bakiSettleAlsoRecordLedger => 'আজকের খাতাতেও লিখুন';
+
+  @override
+  String bakiSettleEntryDescPabo(String name) {
+    return 'বাকি আদায় · $name';
+  }
+
+  @override
+  String bakiSettleEntryDescDebo(String name) {
+    return 'বাকি শোধ · $name';
+  }
+
+  @override
+  String get bakiSettleDefaultNotePabo => 'টাকা পেলাম';
+
+  @override
+  String get bakiSettleDefaultNoteDebo => 'শোধ করলাম';
+
+  @override
+  String get bakiMenuEdit => 'সম্পাদনা';
+
+  @override
+  String get bakiMenuArchive => 'আর্কাইভ করুন';
+
+  @override
+  String get bakiMenuDelete => 'মুছে ফেলুন';
+
+  @override
+  String bakiDeleteConfirmTitle(String name) {
+    return '$name-কে মুছে ফেলবেন?';
+  }
+
+  @override
+  String get bakiDeleteConfirmBody =>
+      'এই ব্যক্তির সব বাকির হিসাব স্থায়ীভাবে মুছে যাবে।';
+
+  @override
+  String bakiArchivedMessage(String name) {
+    return '$name-কে আর্কাইভ করা হয়েছে';
+  }
+
+  @override
+  String get milanTitle => 'হিসাব মিলান';
+
+  @override
+  String milanSubtitle(String monthYear) {
+    return '$monthYear · হাতে নগদ';
+  }
+
+  @override
+  String get milanBookCashLabel => 'খাতায় আছে';
+
+  @override
+  String get milanCountedCashLabel => 'আপনি গুনলেন';
+
+  @override
+  String get milanColNote => 'নোট';
+
+  @override
+  String get milanColCount => 'সংখ্যা';
+
+  @override
+  String get milanColTotal => 'মোট';
+
+  @override
+  String get milanTotalCounted => 'মোট গুনলাম';
+
+  @override
+  String milanNotesCount(String count) {
+    return '$countটি নোট';
+  }
+
+  @override
+  String milanShortfallTitle(String amount) {
+    return '৳ $amount কম পাওয়া গেছে';
+  }
+
+  @override
+  String get milanShortfallSubtitle => 'কোনো খরচ লিখতে ভুলে গেছেন?';
+
+  @override
+  String get milanShortfallButton => 'অজানা খরচ হিসেবে লিখুন';
+
+  @override
+  String get milanUnknownExpenseDesc => 'অজানা খরচ';
+
+  @override
+  String milanSurplusTitle(String amount) {
+    return '৳ $amount বেশি পাওয়া গেছে';
+  }
+
+  @override
+  String get milanSurplusSubtitle => 'কোনো জমা লিখতে ভুলে গেছেন?';
+
+  @override
+  String get milanSurplusButton => 'অজানা জমা হিসেবে লিখুন';
+
+  @override
+  String get milanUnknownIncomeDesc => 'অজানা জমা';
+
+  @override
+  String get milanMatchedTitle => 'হিসাব মিলেছে';
+
+  @override
+  String get milanMatchedSubtitle => 'খাতা আর হাতে নগদ একদম ঠিক আছে';
+
+  @override
+  String get milanSealButton => 'সিল দিন';
+
+  @override
+  String get milanSealedButton => 'সিল দেওয়া হয়েছে';
+
+  @override
+  String get milanSealPlaceholder => 'মিললে\nসিল';
+
+  @override
+  String get milanSealMatched => 'হিসাব\nমিলেছে';
+
+  @override
+  String get milanSealDoneMessage => 'আজকের হিসাবে সিল দেওয়া হয়েছে';
+
+  @override
+  String get authSignInTitle => 'খাতায় প্রবেশ করুন';
+
+  @override
+  String get authSignUpTitle => 'নতুন খাতা খুলুন';
+
+  @override
+  String get authNameLabel => 'আপনার নাম';
+
+  @override
+  String get authEmailLabel => 'ইমেইল';
+
+  @override
+  String get authPasswordLabel => 'পাসওয়ার্ড';
+
+  @override
+  String get authForgotPassword => 'পাসওয়ার্ড ভুলে গেছেন?';
+
+  @override
+  String get authResetTitle => 'পাসওয়ার্ড রিসেট করুন';
+
+  @override
+  String get authResetSubtitle => 'আপনার ইমেইল লিখুন, রিসেট লিংক পাঠানো হবে।';
+
+  @override
+  String get authResetSendButton => 'লিংক পাঠান';
+
+  @override
+  String get authResetSentMessage =>
+      'পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে';
+
+  @override
+  String get authSignInButton => 'প্রবেশ করুন';
+
+  @override
+  String get authSignUpButton => 'নতুন খাতা খুলুন';
+
+  @override
+  String get authGoogleButton => 'গুগল দিয়ে প্রবেশ করুন';
+
+  @override
+  String get authSwitchToSignUp => 'নতুন ব্যবহারকারী? নতুন খাতা খুলুন';
+
+  @override
+  String get authSwitchToSignIn => 'আগে থেকেই অ্যাকাউন্ট আছে? প্রবেশ করুন';
+
+  @override
+  String get authDemoButton => 'ডেমো খাতা খুলুন';
+
+  @override
+  String get authDemoNotice =>
+      'Firebase এখনো কনফিগার করা হয়নি — ডিবাগ প্রিভিউতে ডেমো ডেটা দেখুন।';
+
+  @override
+  String get authSignOut => 'বেরিয়ে যান';
+
+  @override
+  String get authErrorInvalidEmail => 'ইমেইল ঠিকানাটি সঠিক নয়';
+
+  @override
+  String get authErrorShortPassword => 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে';
+
+  @override
+  String get authErrorEnterName => 'আপনার নাম লিখুন';
+
+  @override
+  String get authErrorUserDisabled => 'এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে';
+
+  @override
+  String get authErrorUserNotFound => 'এই ইমেইলে কোনো খাতা পাওয়া যায়নি';
+
+  @override
+  String get authErrorWrongPassword => 'ইমেইল বা পাসওয়ার্ড ভুল হয়েছে';
+
+  @override
+  String get authErrorEmailInUse => 'এই ইমেইল দিয়ে আগেই খাতা খোলা আছে';
+
+  @override
+  String get authErrorWeakPassword =>
+      'পাসওয়ার্ডটি খুবই দুর্বল — কমপক্ষে ৬ অক্ষর দিন';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'অনেকবার চেষ্টা করা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন';
+
+  @override
+  String get authErrorNetwork => 'ইন্টারনেট সংযোগ নেই, পরে আবার চেষ্টা করুন';
+
+  @override
+  String get authErrorOperationNotAllowed => 'এই লগইন পদ্ধতিটি চালু করা নেই';
+
+  @override
+  String get authErrorDifferentCredential =>
+      'এই ইমেইল অন্য লগইন পদ্ধতিতে যুক্ত আছে';
+
+  @override
+  String get authErrorGeneric => 'প্রবেশ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get loadingLabel => 'লোড হচ্ছে...';
+
+  @override
+  String get genericError => 'কিছু একটা সমস্যা হয়েছে';
+
+  @override
+  String get backTooltip => 'ফিরে যান';
+
+  @override
+  String get closeTooltip => 'বন্ধ করুন';
+
+  @override
+  String get addBakiTooltip => 'নতুন বাকি যোগ করুন';
+
+  @override
+  String get decreaseNoteTooltip => 'নোট কমান';
+
+  @override
+  String get increaseNoteTooltip => 'নোট বাড়ান';
+
+  @override
+  String get backspaceTooltip => 'মুছুন';
+
+  @override
+  String semanticsEntryRow(String description, String type, String amount) {
+    return '$description, $type, $amount টাকা';
+  }
+
+  @override
+  String semanticsCoverNameTap(String name) {
+    return 'খাতার নাম $name, ভাষা ও লগ আউট সেটিংস খুলতে ট্যাপ করুন';
+  }
+
+  @override
+  String get writeSaveError => 'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get monthSummaryTitle => 'খণ্ডের যোগফল';
+
+  @override
+  String get monthSummaryOpeningCarry => 'শুরুর জের';
+
+  @override
+  String get monthSummaryTotalJoma => 'মোট জমা';
+
+  @override
+  String get monthSummaryTotalKhoroch => 'মোট খরচ';
+
+  @override
+  String get monthSummaryClosingCarry => 'শেষ জের';
+
+  @override
+  String get monthSummaryCategoriesHeading => 'খরচের খাত';
+
+  @override
+  String get monthSummaryColCategory => 'খাত';
+
+  @override
+  String get monthSummaryColCount => 'সংখ্যা';
+
+  @override
+  String get monthSummaryColTotal => 'মোট';
+
+  @override
+  String get monthSummaryColShare => 'ভাগ';
+
+  @override
+  String get monthSummaryTotalRow => 'মোট';
+
+  @override
+  String get monthSummarySourcesHeading => 'কোথায় কত';
+
+  @override
+  String get monthSummaryColSource => 'মাধ্যম';
+
+  @override
+  String get monthSummaryOpenFirstPage => 'প্রথম পাতা খুলুন';
+
+  @override
+  String get monthSummaryEmpty => 'এই খণ্ডে এখনও কিছু লেখা হয়নি';
+
+  @override
+  String get monthSummaryPrevTooltip => 'আগের খণ্ড';
+
+  @override
+  String get monthSummaryNextTooltip => 'পরের খণ্ড';
+
+  @override
+  String get dateJumpTitle => 'তারিখে যান';
+
+  @override
+  String get dateJumpSearchHint => 'লেখা খুঁজুন';
+
+  @override
+  String get dateJumpToday => 'আজ';
+
+  @override
+  String get dateJumpNoResults => 'কিছু পাওয়া যায়নি';
+
+  @override
+  String get dateJumpPrevMonthTooltip => 'আগের মাস';
+
+  @override
+  String get dateJumpNextMonthTooltip => 'পরের মাস';
+
+  @override
+  String get settingsSectionSecurity => 'নিরাপত্তা';
+
+  @override
+  String get settingsSectionOpening => 'শুরুর টাকা';
+
+  @override
+  String get settingsSectionAccount => 'অ্যাকাউন্ট';
+
+  @override
+  String get appLockTitle => 'অ্যাপ লক';
+
+  @override
+  String get appLockHelperEnabled => 'ফোনের স্ক্রিন লক দিয়ে খাতা খুলতে হবে';
+
+  @override
+  String get appLockHelperUnavailable => 'আগে ফোনে স্ক্রিন লক চালু করুন';
+
+  @override
+  String get appLockLockedText => 'খাতা বন্ধ আছে';
+
+  @override
+  String get appLockUnlockButton => 'খুলুন';
+
+  @override
+  String get appLockAuthReason => 'খাতা খুলতে আপনার পরিচয় দিন';
+
+  @override
+  String get appLockAuthFailed => 'খোলা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get openingEditTitle => 'শুরুর টাকা';
+
+  @override
+  String get openingEditSubtitle =>
+      'হাতে নগদ, বিকাশ ও কার্ডের শুরুর পরিমাণ বদলান';
+
+  @override
+  String get openingEditWarning => 'এতে সব পাতার জের বদলে যাবে।';
+
+  @override
+  String get openingEditSaved => 'শুরুর টাকা সংরক্ষণ করা হয়েছে';
+
+  @override
+  String get deleteAccountTitle => 'অ্যাকাউন্ট মুছে ফেলুন';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'সব লেখা চিরতরে মুছে যাবে। এটা ফেরানো যাবে না।';
+
+  @override
+  String get deleteAccountRequiresRecentLogin => 'আবার ঢুকে চেষ্টা করুন';
+
+  @override
+  String get reminderTitle => 'রোজ মনে করিয়ে দিন';
+
+  @override
+  String get reminderTimeLabel => 'সময়';
+
+  @override
+  String get reminderNotificationBody => 'আজকের খরচ লিখেছেন?';
+
+  @override
+  String get reminderChannelName => 'দৈনিক হিসাব মনে করানো';
+
+  @override
+  String get reminderChannelDesc => 'প্রতিদিন লাল খাতায় খরচ লেখার স্মারক';
+
+  @override
+  String get reminderPermissionDenied => 'নোটিফিকেশন অনুমতি দেওয়া হয়নি';
+
+  @override
+  String get bakiSettledLabel => 'পরিশোধিত';
+
+  @override
+  String get monthSummaryMilanHeading => 'হিসাব মিলান';
+
+  @override
+  String get monthSummarySealedDays => 'সিল দেওয়া দিন';
+
+  @override
+  String get monthSummaryUnknownExpense => 'অজানা খরচ';
+
+  @override
+  String get monthSummaryUnknownIncome => 'অজানা জমা';
+
+  @override
+  String milanStreakBanner(String days) {
+    return 'টানা $days দিন সিল দিয়েছেন';
+  }
+
+  @override
+  String semanticsDaySealed(String date) {
+    return '$date, সিল দেওয়া হয়েছে';
+  }
+
+  @override
+  String semanticsDayUnsealed(String date) {
+    return '$date, সিল দেওয়া হয়নি';
+  }
+
+  @override
+  String semanticsDayFuture(String date) {
+    return '$date, আগামী দিন';
+  }
+
+  @override
+  String get bazarListTitle => 'বাজারের ফর্দ';
+
+  @override
+  String get bazarListSubtitle => 'কী কিনবেন, লিখে রাখুন';
+
+  @override
+  String get bazarListCheckedSemantics => 'কেনা হয়েছে';
+
+  @override
+  String get bazarListItemHint => 'জিনিসের নাম';
+
+  @override
+  String get bazarListEstimateHint => 'আনুমানিক দাম (ঐচ্ছিক)';
+
+  @override
+  String get bazarListAddButton => 'যোগ করুন';
+
+  @override
+  String bazarListEstimatedTotal(String amount) {
+    return 'আনুমানিক মোট $amount';
+  }
+
+  @override
+  String get bazarListFinishButton => 'বাজার শেষ, খাতায় লিখুন';
+
+  @override
+  String get bazarListEmpty => 'ফর্দ ফাঁকা। কেনার জিনিস যোগ করুন।';
+
+  @override
+  String get bazarListErrorEnterName => 'জিনিসের নাম লিখুন';
+
+  @override
+  String get smsPasteTitle => 'মেসেজ থেকে লিখুন';
+
+  @override
+  String get smsPasteHint => 'বিকাশের মেসেজ এখানে পেস্ট করুন';
+
+  @override
+  String get smsPasteReadButton => 'পড়ুন';
+
+  @override
+  String get smsPasteFillButton => 'ফর্মে নিন';
+
+  @override
+  String get smsPasteNoAmount => 'মেসেজ থেকে টাকা পাওয়া যায়নি';
+
+  @override
+  String get smsPasteNumberLabel => 'নম্বর';
+
+  @override
+  String get smsDescReceived => 'বিকাশ পেলাম';
+
+  @override
+  String get smsDescSent => 'বিকাশ পাঠালাম';
+
+  @override
+  String get deleteAccountReauthTitle => 'পরিচয় নিশ্চিত করুন';
+
+  @override
+  String get deleteAccountReauthPasswordBody =>
+      'অ্যাকাউন্ট মুছে ফেলার আগে আপনার পাসওয়ার্ড দিন।';
+
+  @override
+  String get deleteAccountReauthCancelled =>
+      'পরিচয় যাচাই বাতিল হয়েছে। কোনো লেখা মুছে যায়নি।';
+
+  @override
+  String get deleteAccountReauthFailed =>
+      'পরিচয় যাচাই করা যায়নি। কোনো লেখা মুছে যায়নি।';
+
+  @override
+  String get deleteAccountDataDeletedAuthFailed =>
+      'সব লেখা মুছে ফেলা হয়েছে, তবে অ্যাকাউন্টটি মুছতে সমস্যা হয়েছে। আবার ঢুকে চেষ্টা করুন।';
+
+  @override
+  String get openingDateLabel => 'শুরুর তারিখ';
+
+  @override
+  String get errorDateBeforeOpening =>
+      'খাতা শুরুর তারিখের আগের তারিখে লেখা যাবে না';
+
+  @override
+  String get errorOpeningDateAfterEntries =>
+      'আগের তারিখে লেখা আছে, তাই শুরুর তারিখ এর পরে দেওয়া যাবে না';
+
+  @override
+  String get bakiTxnEditTitle => 'লেনদেন সম্পাদনা';
+
+  @override
+  String get bakiTxnDeleteConfirmTitle => 'লেনদেনটি মুছে ফেলবেন?';
+
+  @override
+  String get bakiTxnDeleteConfirmBody =>
+      'এই লেনদেনটি মুছে যাবে এবং বাকির হিসাব নতুন করে মিলবে।';
+}

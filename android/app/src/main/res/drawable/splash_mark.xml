@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="240dp"
+    android:viewportWidth="180"
+    android:viewportHeight="240">
+    <!-- Maroon cloth cover -->
+    <path
+        android:fillColor="#7B1E1E"
+        android:pathData="M14,12 L166,12 Q172,12 172,18 L172,222 Q172,228 166,228 L14,228 Q8,228 8,222 L8,18 Q8,12 14,12 Z" />
+    <!-- Darker left cloth spine -->
+    <path
+        android:fillColor="#5E1414"
+        android:pathData="M14,12 L34,12 L34,228 L14,228 Q8,228 8,222 L8,18 Q8,12 14,12 Z" />
+    <!-- Outer gold border -->
+    <path
+        android:strokeColor="#E8C873"
+        android:strokeWidth="2.2"
+        android:fillColor="#00000000"
+        android:pathData="M42,24 L160,24 L160,216 L42,216 Z" />
+    <!-- Inner gold border -->
+    <path
+        android:strokeColor="#B8E8C873"
+        android:strokeWidth="1.1"
+        android:fillColor="#00000000"
+        android:pathData="M47,29 L155,29 L155,211 L47,211 Z" />
+    <!-- Gold bookmark ribbon with swallowtail notch -->
+    <path
+        android:fillColor="#E8C873"
+        android:pathData="M130,12 L148,12 L148,70 L139,60 L130,70 Z" />
+    <!-- Gold diamond ornament -->
+    <path
+        android:fillColor="#E8C873"
+        android:pathData="M101,56 L106,61 L101,66 L96,61 Z" />
+    <path
+        android:strokeColor="#E8C873"
+        android:strokeWidth="1.2"
+        android:pathData="M68,61 L91,61 M111,61 L134,61" />
+    <!-- Cream ledger label card -->
+    <path
+        android:fillColor="#FFFBEF"
+        android:pathData="M58,92 L144,92 L144,158 L58,158 Z" />
+    <!-- Ink ruled lines on label card -->
+    <path
+        android:strokeColor="#1B3A7A"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M68,110 L134,110 M68,126 L124,126 M68,142 L114,142" />
+</vector>

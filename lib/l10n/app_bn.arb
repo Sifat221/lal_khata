@@ -1,0 +1,479 @@
+{
+  "@@locale": "bn",
+  "appTitle": "লাল খাতা",
+  "coverSubtitleEn": "LAL KHATA",
+  "coverTagline": "আপনার হিসাব, আপনার খাতায়",
+  "coverLabelName": "নাম",
+  "coverLabelVolume": "খণ্ড",
+  "coverLabelPage": "পাতা",
+  "coverDefaultName": "রাফি",
+  "coverOldBooks": "পুরনো খাতা",
+  "coverOpenTodayButton": "আজকের পাতা খুলুন",
+  "coverAccountSheetTitle": "খাতার সেটিংস",
+  "coverLanguageLabel": "ভাষা",
+  "coverLangBangla": "বাংলা",
+  "coverLangEnglish": "English",
+  "coverSignOutButton": "বেরিয়ে যান",
+  "coverLoadDemoTitle": "ডেমো ডেটা লোড করবেন?",
+  "coverLoadDemoBody": "২১ ডিসেম্বর ২০২৬-এর নমুনা এন্ট্রি, বাকি এবং মাসিক যোগফল আপনার খাতায় লেখা হবে।",
+  "coverLoadDemoConfirm": "ডেমো ডেটা লোড করুন",
+  "coverLoadDemoSuccess": "ডেমো ডেটা লোড হয়েছে",
+  "welcomeTitle": "স্বাগতম",
+  "welcomeSubtitle": "আপনার নতুন লাল খাতা শুরু করুন",
+  "welcomeNameLabel": "আপনার নাম",
+  "welcomeNameHint": "যেমন: রাফি",
+  "welcomeOpeningSection": "শুরুর ব্যালেন্স (ঐচ্ছিক)",
+  "welcomeOpeningCash": "হাতে নগদ",
+  "welcomeOpeningBkash": "বিকাশ",
+  "welcomeOpeningCard": "কার্ড",
+  "welcomeStartButton": "খাতা শুরু করুন",
+  "navToday": "আজ",
+  "navBaki": "বাকি",
+  "navMilan": "মিলান",
+  "navKhata": "খাতা",
+  "todaysPageTitle": "আজকের পাতা",
+  "otherDayPageTitle": "খাতার পাতা",
+  "pageBadge": "পাতা {day}",
+  "@pageBadge": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "colNo": "নং",
+  "colDescription": "বিবরণ",
+  "colJoma": "জমা",
+  "colKhoroch": "খরচ",
+  "carryForwardLabel": "পূর্বের জের",
+  "todaysTotalLabel": "আজকের যোগফল",
+  "daysTotalLabel": "দিনের যোগফল",
+  "nextPageCarryLabel": "পরের পাতায় জের",
+  "writeFabLabel": "লিখুন",
+  "entryDeleted": "লেখা মুছে ফেলা হয়েছে",
+  "undo": "ফিরিয়ে আনুন",
+  "deleteAction": "মুছুন",
+  "pageEmptyTitle": "এই পাতায় এখনো কোনো লেখা নেই",
+  "pageEmptySubtitle": "নিচের \"লিখুন\" বোতামে চাপ দিয়ে প্রথম হিসাব লিখুন",
+  "pageTomorrowLimit": "আগামীকালের পরের পাতা এখনো খোলা হয়নি",
+  "retryButton": "আবার চেষ্টা করুন",
+  "newEntryTitle": "নতুন লেখা",
+  "editEntryTitle": "লেখা সম্পাদনা",
+  "writeSubtitleToday": "পাতা {day} · আজ",
+  "@writeSubtitleToday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "writeSubtitleDate": "পাতা {day} · {dateLabel}",
+  "@writeSubtitleDate": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "dateLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "typeJoma": "জমা",
+  "typeKhoroch": "খরচ",
+  "descriptionLabel": "বিবরণ",
+  "descriptionHint": "যেমন: দুপুরের খাবার",
+  "amountLabel": "টাকার অঙ্ক",
+  "catFood": "খাবার",
+  "catTransport": "যাতায়াত",
+  "catBill": "বিল",
+  "catEducation": "পড়াশোনা",
+  "catBazar": "বাজার",
+  "catMedicine": "ঔষধ",
+  "catOther": "অন্যান্য",
+  "sourceCash": "হাতে নগদ",
+  "sourceBkash": "বিকাশ",
+  "sourceCard": "কার্ড",
+  "writeFooterNote": "পাতা {day}-এ লেখা হবে · {dateText}",
+  "@writeFooterNote": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "dateText": {
+        "type": "String"
+      }
+    }
+  },
+  "writeSubmitButton": "খাতায় লিখুন",
+  "writeSaveChangesButton": "সংরক্ষণ করুন",
+  "writeDeleteConfirmTitle": "লেখাটি মুছে ফেলবেন?",
+  "writeDeleteConfirmBody": "এই লেখাটি খাতা থেকে মুছে যাবে এবং যোগফল নতুন করে হিসাব হবে।",
+  "writeDeleteConfirmAction": "মুছে ফেলুন",
+  "writeChangeDateTooltip": "তারিখ বদলান",
+  "errorEnterDescription": "বিবরণ লিখুন",
+  "errorEnterAmount": "টাকার অঙ্ক লিখুন",
+  "bakiTitle": "বাকির খাতা",
+  "bakiSubtitle": "পাবো আর দেবো, এক জায়গায়",
+  "bakiTotalPabo": "মোট পাবো",
+  "bakiTotalDebo": "মোট দেবো",
+  "bakiNetMoreReceive": "নিট: {amount} টাকা বেশি পাবেন",
+  "@bakiNetMoreReceive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bakiNetMorePay": "নিট: {amount} টাকা বেশি দেবেন",
+  "@bakiNetMorePay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bakiNetBalanced": "নিট: সব হিসাব সমান",
+  "bakiFilterAll": "সবাই",
+  "bakiFilterPabo": "পাবো",
+  "bakiFilterDebo": "দেবো",
+  "bakiTagPabo": "পাবো",
+  "bakiTagDebo": "দেবো",
+  "bakiDaysAgo": "{days} দিন ধরে",
+  "@bakiDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "bakiOngoing": "এখনও চলছে",
+  "bakiSendReminder": "তাগাদা পাঠান",
+  "bakiNoPhoneTooltip": "তাগাদা পাঠাতে ফোন নম্বর যোগ করুন",
+  "bakiMoneyReceived": "টাকা পেলাম",
+  "bakiMoneyPaid": "শোধ করলাম",
+  "bakiAddMore": "আরও বাকি",
+  "bakiAddMoreTitle": "{name} · আরও বাকি",
+  "@bakiAddMoreTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bakiReminderSmsBody": "আসসালামু আলাইকুম {name}, লাল খাতার হিসাব অনুযায়ী আপনার কাছে ৳ {amount} বাকি আছে। সুবিধামতো পরিশোধ করলে কৃতজ্ঞ থাকব।",
+  "@bakiReminderSmsBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bakiSmsError": "SMS অ্যাপ খোলা যায়নি",
+  "bakiEmptyState": "এখনো কোনো বাকি লেখা হয়নি",
+  "bakiAddTitle": "নতুন বাকি যোগ করুন",
+  "bakiEditPersonTitle": "তথ্য সম্পাদনা",
+  "bakiPersonNameLabel": "ব্যক্তি বা দোকানের নাম",
+  "bakiPersonNameHint": "যেমন: তানভীর ভাই",
+  "bakiPhoneLabel": "ফোন নম্বর (ঐচ্ছিক)",
+  "bakiPhoneHint": "01XXXXXXXXX",
+  "bakiNoteLabel": "বিবরণ",
+  "bakiNoteHint": "যেমন: মেসের বাজার",
+  "bakiDirectionLabel": "ধরন",
+  "bakiSaveButton": "সংরক্ষণ করুন",
+  "bakiCancelButton": "বাতিল",
+  "bakiSettleTitle": "বাকি পরিশোধ",
+  "bakiSettlePromptPabo": "{name}-এর কাছ থেকে কত টাকা পেলেন?",
+  "@bakiSettlePromptPabo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bakiSettlePromptDebo": "{name}-কে কত টাকা শোধ করলেন?",
+  "@bakiSettlePromptDebo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bakiSettleFullButton": "সব টাকা মিটিয়ে দিন",
+  "bakiOverpayError": "বাকির চেয়ে বেশি লেখা যাবে না",
+  "bakiSettleConfirm": "নিশ্চিত করুন",
+  "bakiSettleAlsoRecordLedger": "আজকের খাতাতেও লিখুন",
+  "bakiSettleEntryDescPabo": "বাকি আদায় · {name}",
+  "@bakiSettleEntryDescPabo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bakiSettleEntryDescDebo": "বাকি শোধ · {name}",
+  "@bakiSettleEntryDescDebo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bakiSettleDefaultNotePabo": "টাকা পেলাম",
+  "bakiSettleDefaultNoteDebo": "শোধ করলাম",
+  "bakiMenuEdit": "সম্পাদনা",
+  "bakiMenuArchive": "আর্কাইভ করুন",
+  "bakiMenuDelete": "মুছে ফেলুন",
+  "bakiDeleteConfirmTitle": "{name}-কে মুছে ফেলবেন?",
+  "@bakiDeleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bakiDeleteConfirmBody": "এই ব্যক্তির সব বাকির হিসাব স্থায়ীভাবে মুছে যাবে।",
+  "bakiArchivedMessage": "{name}-কে আর্কাইভ করা হয়েছে",
+  "@bakiArchivedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "milanTitle": "হিসাব মিলান",
+  "milanSubtitle": "{monthYear} · হাতে নগদ",
+  "@milanSubtitle": {
+    "placeholders": {
+      "monthYear": {
+        "type": "String"
+      }
+    }
+  },
+  "milanBookCashLabel": "খাতায় আছে",
+  "milanCountedCashLabel": "আপনি গুনলেন",
+  "milanColNote": "নোট",
+  "milanColCount": "সংখ্যা",
+  "milanColTotal": "মোট",
+  "milanTotalCounted": "মোট গুনলাম",
+  "milanNotesCount": "{count}টি নোট",
+  "@milanNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "milanShortfallTitle": "৳ {amount} কম পাওয়া গেছে",
+  "@milanShortfallTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "milanShortfallSubtitle": "কোনো খরচ লিখতে ভুলে গেছেন?",
+  "milanShortfallButton": "অজানা খরচ হিসেবে লিখুন",
+  "milanUnknownExpenseDesc": "অজানা খরচ",
+  "milanSurplusTitle": "৳ {amount} বেশি পাওয়া গেছে",
+  "@milanSurplusTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "milanSurplusSubtitle": "কোনো জমা লিখতে ভুলে গেছেন?",
+  "milanSurplusButton": "অজানা জমা হিসেবে লিখুন",
+  "milanUnknownIncomeDesc": "অজানা জমা",
+  "milanMatchedTitle": "হিসাব মিলেছে",
+  "milanMatchedSubtitle": "খাতা আর হাতে নগদ একদম ঠিক আছে",
+  "milanSealButton": "সিল দিন",
+  "milanSealedButton": "সিল দেওয়া হয়েছে",
+  "milanSealPlaceholder": "মিললে\nসিল",
+  "milanSealMatched": "হিসাব\nমিলেছে",
+  "milanSealDoneMessage": "আজকের হিসাবে সিল দেওয়া হয়েছে",
+  "authSignInTitle": "খাতায় প্রবেশ করুন",
+  "authSignUpTitle": "নতুন খাতা খুলুন",
+  "authNameLabel": "আপনার নাম",
+  "authEmailLabel": "ইমেইল",
+  "authPasswordLabel": "পাসওয়ার্ড",
+  "authForgotPassword": "পাসওয়ার্ড ভুলে গেছেন?",
+  "authResetTitle": "পাসওয়ার্ড রিসেট করুন",
+  "authResetSubtitle": "আপনার ইমেইল লিখুন, রিসেট লিংক পাঠানো হবে।",
+  "authResetSendButton": "লিংক পাঠান",
+  "authResetSentMessage": "পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে",
+  "authSignInButton": "প্রবেশ করুন",
+  "authSignUpButton": "নতুন খাতা খুলুন",
+  "authGoogleButton": "গুগল দিয়ে প্রবেশ করুন",
+  "authSwitchToSignUp": "নতুন ব্যবহারকারী? নতুন খাতা খুলুন",
+  "authSwitchToSignIn": "আগে থেকেই অ্যাকাউন্ট আছে? প্রবেশ করুন",
+  "authDemoButton": "ডেমো খাতা খুলুন",
+  "authDemoNotice": "Firebase এখনো কনফিগার করা হয়নি — ডিবাগ প্রিভিউতে ডেমো ডেটা দেখুন।",
+  "authSignOut": "বেরিয়ে যান",
+  "authErrorInvalidEmail": "ইমেইল ঠিকানাটি সঠিক নয়",
+  "authErrorShortPassword": "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে",
+  "authErrorEnterName": "আপনার নাম লিখুন",
+  "authErrorUserDisabled": "এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে",
+  "authErrorUserNotFound": "এই ইমেইলে কোনো খাতা পাওয়া যায়নি",
+  "authErrorWrongPassword": "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে",
+  "authErrorEmailInUse": "এই ইমেইল দিয়ে আগেই খাতা খোলা আছে",
+  "authErrorWeakPassword": "পাসওয়ার্ডটি খুবই দুর্বল — কমপক্ষে ৬ অক্ষর দিন",
+  "authErrorTooManyRequests": "অনেকবার চেষ্টা করা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন",
+  "authErrorNetwork": "ইন্টারনেট সংযোগ নেই, পরে আবার চেষ্টা করুন",
+  "authErrorOperationNotAllowed": "এই লগইন পদ্ধতিটি চালু করা নেই",
+  "authErrorDifferentCredential": "এই ইমেইল অন্য লগইন পদ্ধতিতে যুক্ত আছে",
+  "authErrorGeneric": "প্রবেশ করা যায়নি। আবার চেষ্টা করুন।",
+  "loadingLabel": "লোড হচ্ছে...",
+  "genericError": "কিছু একটা সমস্যা হয়েছে",
+  "backTooltip": "ফিরে যান",
+  "closeTooltip": "বন্ধ করুন",
+  "addBakiTooltip": "নতুন বাকি যোগ করুন",
+  "decreaseNoteTooltip": "নোট কমান",
+  "increaseNoteTooltip": "নোট বাড়ান",
+  "backspaceTooltip": "মুছুন",
+  "semanticsEntryRow": "{description}, {type}, {amount} টাকা",
+  "@semanticsEntryRow": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "semanticsCoverNameTap": "খাতার নাম {name}, ভাষা ও লগ আউট সেটিংস খুলতে ট্যাপ করুন",
+  "@semanticsCoverNameTap": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "writeSaveError": "সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+  "monthSummaryTitle": "খণ্ডের যোগফল",
+  "monthSummaryOpeningCarry": "শুরুর জের",
+  "monthSummaryTotalJoma": "মোট জমা",
+  "monthSummaryTotalKhoroch": "মোট খরচ",
+  "monthSummaryClosingCarry": "শেষ জের",
+  "monthSummaryCategoriesHeading": "খরচের খাত",
+  "monthSummaryColCategory": "খাত",
+  "monthSummaryColCount": "সংখ্যা",
+  "monthSummaryColTotal": "মোট",
+  "monthSummaryColShare": "ভাগ",
+  "monthSummaryTotalRow": "মোট",
+  "monthSummarySourcesHeading": "কোথায় কত",
+  "monthSummaryColSource": "মাধ্যম",
+  "monthSummaryOpenFirstPage": "প্রথম পাতা খুলুন",
+  "monthSummaryEmpty": "এই খণ্ডে এখনও কিছু লেখা হয়নি",
+  "monthSummaryPrevTooltip": "আগের খণ্ড",
+  "monthSummaryNextTooltip": "পরের খণ্ড",
+  "dateJumpTitle": "তারিখে যান",
+  "dateJumpSearchHint": "লেখা খুঁজুন",
+  "dateJumpToday": "আজ",
+  "dateJumpNoResults": "কিছু পাওয়া যায়নি",
+  "dateJumpPrevMonthTooltip": "আগের মাস",
+  "dateJumpNextMonthTooltip": "পরের মাস",
+  "settingsSectionSecurity": "নিরাপত্তা",
+  "settingsSectionOpening": "শুরুর টাকা",
+  "settingsSectionAccount": "অ্যাকাউন্ট",
+  "appLockTitle": "অ্যাপ লক",
+  "appLockHelperEnabled": "ফোনের স্ক্রিন লক দিয়ে খাতা খুলতে হবে",
+  "appLockHelperUnavailable": "আগে ফোনে স্ক্রিন লক চালু করুন",
+  "appLockLockedText": "খাতা বন্ধ আছে",
+  "appLockUnlockButton": "খুলুন",
+  "appLockAuthReason": "খাতা খুলতে আপনার পরিচয় দিন",
+  "appLockAuthFailed": "খোলা যায়নি। আবার চেষ্টা করুন।",
+  "openingEditTitle": "শুরুর টাকা",
+  "openingEditSubtitle": "হাতে নগদ, বিকাশ ও কার্ডের শুরুর পরিমাণ বদলান",
+  "openingEditWarning": "এতে সব পাতার জের বদলে যাবে।",
+  "openingEditSaved": "শুরুর টাকা সংরক্ষণ করা হয়েছে",
+  "deleteAccountTitle": "অ্যাকাউন্ট মুছে ফেলুন",
+  "deleteAccountConfirmBody": "সব লেখা চিরতরে মুছে যাবে। এটা ফেরানো যাবে না।",
+  "deleteAccountRequiresRecentLogin": "আবার ঢুকে চেষ্টা করুন",
+  "reminderTitle": "রোজ মনে করিয়ে দিন",
+  "reminderTimeLabel": "সময়",
+  "reminderNotificationBody": "আজকের খরচ লিখেছেন?",
+  "reminderChannelName": "দৈনিক হিসাব মনে করানো",
+  "reminderChannelDesc": "প্রতিদিন লাল খাতায় খরচ লেখার স্মারক",
+  "reminderPermissionDenied": "নোটিফিকেশন অনুমতি দেওয়া হয়নি",
+  "bakiSettledLabel": "পরিশোধিত",
+  "monthSummaryMilanHeading": "হিসাব মিলান",
+  "monthSummarySealedDays": "সিল দেওয়া দিন",
+  "monthSummaryUnknownExpense": "অজানা খরচ",
+  "monthSummaryUnknownIncome": "অজানা জমা",
+  "milanStreakBanner": "টানা {days} দিন সিল দিয়েছেন",
+  "@milanStreakBanner": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "semanticsDaySealed": "{date}, সিল দেওয়া হয়েছে",
+  "@semanticsDaySealed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "semanticsDayUnsealed": "{date}, সিল দেওয়া হয়নি",
+  "@semanticsDayUnsealed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "semanticsDayFuture": "{date}, আগামী দিন",
+  "@semanticsDayFuture": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bazarListTitle": "বাজারের ফর্দ",
+  "bazarListSubtitle": "কী কিনবেন, লিখে রাখুন",
+  "bazarListCheckedSemantics": "কেনা হয়েছে",
+  "bazarListItemHint": "জিনিসের নাম",
+  "bazarListEstimateHint": "আনুমানিক দাম (ঐচ্ছিক)",
+  "bazarListAddButton": "যোগ করুন",
+  "bazarListEstimatedTotal": "আনুমানিক মোট {amount}",
+  "@bazarListEstimatedTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bazarListFinishButton": "বাজার শেষ, খাতায় লিখুন",
+  "bazarListEmpty": "ফর্দ ফাঁকা। কেনার জিনিস যোগ করুন।",
+  "bazarListErrorEnterName": "জিনিসের নাম লিখুন",
+  "smsPasteTitle": "মেসেজ থেকে লিখুন",
+  "smsPasteHint": "বিকাশের মেসেজ এখানে পেস্ট করুন",
+  "smsPasteReadButton": "পড়ুন",
+  "smsPasteFillButton": "ফর্মে নিন",
+  "smsPasteNoAmount": "মেসেজ থেকে টাকা পাওয়া যায়নি",
+  "smsPasteNumberLabel": "নম্বর",
+  "smsDescReceived": "বিকাশ পেলাম",
+  "smsDescSent": "বিকাশ পাঠালাম",
+  "deleteAccountReauthTitle": "পরিচয় নিশ্চিত করুন",
+  "deleteAccountReauthPasswordBody": "অ্যাকাউন্ট মুছে ফেলার আগে আপনার পাসওয়ার্ড দিন।",
+  "deleteAccountReauthCancelled": "পরিচয় যাচাই বাতিল হয়েছে। কোনো লেখা মুছে যায়নি।",
+  "deleteAccountReauthFailed": "পরিচয় যাচাই করা যায়নি। কোনো লেখা মুছে যায়নি।",
+  "deleteAccountDataDeletedAuthFailed": "সব লেখা মুছে ফেলা হয়েছে, তবে অ্যাকাউন্টটি মুছতে সমস্যা হয়েছে। আবার ঢুকে চেষ্টা করুন।",
+  "openingDateLabel": "শুরুর তারিখ",
+  "errorDateBeforeOpening": "খাতা শুরুর তারিখের আগের তারিখে লেখা যাবে না",
+  "errorOpeningDateAfterEntries": "আগের তারিখে লেখা আছে, তাই শুরুর তারিখ এর পরে দেওয়া যাবে না",
+  "bakiTxnEditTitle": "লেনদেন সম্পাদনা",
+  "bakiTxnDeleteConfirmTitle": "লেনদেনটি মুছে ফেলবেন?",
+  "bakiTxnDeleteConfirmBody": "এই লেনদেনটি মুছে যাবে এবং বাকির হিসাব নতুন করে মিলবে।"
+}

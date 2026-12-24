@@ -1,0 +1,125 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isDateKey(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isMonthKey(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}$');
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && (!('openingCashPaisa' in request.resource.data) || request.resource.data.openingCashPaisa is int)
+        && (!('openingBkashPaisa' in request.resource.data) || request.resource.data.openingBkashPaisa is int)
+        && (!('openingCardPaisa' in request.resource.data) || request.resource.data.openingCardPaisa is int)
+        && (!('displayName' in request.resource.data) || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 120));
+      allow delete: if isOwner(userId);
+
+      match /entries/{entryId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.type in ['joma', 'khoroch']
+          && request.resource.data.amountPaisa is int
+          && request.resource.data.amountPaisa > 0
+          && request.resource.data.amountPaisa <= 100000000000
+          && request.resource.data.description is string
+          && request.resource.data.description.size() > 0
+          && request.resource.data.description.size() <= 200
+          && request.resource.data.category is string
+          && request.resource.data.source in ['cash', 'bkash', 'card']
+          && isDateKey(request.resource.data.date)
+          && isMonthKey(request.resource.data.monthKey)
+          && request.resource.data.date.matches('^' + request.resource.data.monthKey + '-[0-9]{2}$');
+        allow delete: if isOwner(userId);
+      }
+
+      match /monthSummaries/{monthId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && isMonthKey(monthId)
+          && request.resource.data.monthKey == monthId
+          && (!('totalJomaPaisa' in request.resource.data) || request.resource.data.totalJomaPaisa is int)
+          && (!('totalKhorochPaisa' in request.resource.data) || request.resource.data.totalKhorochPaisa is int)
+          && (!('cashJomaPaisa' in request.resource.data) || request.resource.data.cashJomaPaisa is int)
+          && (!('cashKhorochPaisa' in request.resource.data) || request.resource.data.cashKhorochPaisa is int)
+          && (!('bkashJomaPaisa' in request.resource.data) || request.resource.data.bkashJomaPaisa is int)
+          && (!('bkashKhorochPaisa' in request.resource.data) || request.resource.data.bkashKhorochPaisa is int)
+          && (!('cardJomaPaisa' in request.resource.data) || request.resource.data.cardJomaPaisa is int)
+          && (!('cardKhorochPaisa' in request.resource.data) || request.resource.data.cardKhorochPaisa is int)
+          && (!('entryCount' in request.resource.data) || request.resource.data.entryCount is int);
+        allow delete: if isOwner(userId);
+      }
+
+      match /people/{personId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 120
+          && request.resource.data.netBalancePaisa is int
+          && isDateKey(request.resource.data.firstTxnDate)
+          && isDateKey(request.resource.data.lastTxnDate)
+          && (!('archived' in request.resource.data) || request.resource.data.archived is bool);
+        allow delete: if isOwner(userId);
+
+        match /txns/{txnId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.amountPaisa is int
+            && request.resource.data.amountPaisa > 0
+            && request.resource.data.deltaPaisa is int
+            && request.resource.data.deltaPaisa != 0
+            && request.resource.data.kind in ['pabo', 'debo', 'received', 'paid']
+            && request.resource.data.description is string
+            && request.resource.data.description.size() > 0
+            && request.resource.data.description.size() <= 200
+            && isDateKey(request.resource.data.date);
+          allow delete: if isOwner(userId);
+        }
+      }
+
+      match /reconciliations/{dateId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && isDateKey(dateId)
+          && request.resource.data.date == dateId
+          && isMonthKey(request.resource.data.monthKey)
+          && request.resource.data.source == 'cash'
+          && request.resource.data.bookPaisa is int
+          && request.resource.data.countedPaisa is int
+          && request.resource.data.countedPaisa >= 0
+          && request.resource.data.differencePaisa == (request.resource.data.countedPaisa - request.resource.data.bookPaisa)
+          && (!('adjustmentPaisa' in request.resource.data) || request.resource.data.adjustmentPaisa is int)
+          && request.resource.data.sealed is bool
+          && request.resource.data.noteCounts is map;
+        allow delete: if isOwner(userId);
+      }
+
+      match /listItems/{itemId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 80
+          && (request.resource.data.estimatePaisa == null
+              || (request.resource.data.estimatePaisa is int
+                  && request.resource.data.estimatePaisa >= 0
+                  && request.resource.data.estimatePaisa <= 100000000000))
+          && request.resource.data.checked is bool;
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

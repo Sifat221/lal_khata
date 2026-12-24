@@ -1,0 +1,925 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Lal Khata';
+
+  @override
+  String get coverSubtitleEn => 'LAL KHATA';
+
+  @override
+  String get coverTagline => 'Your accounts, in your book';
+
+  @override
+  String get coverLabelName => 'Name';
+
+  @override
+  String get coverLabelVolume => 'Volume';
+
+  @override
+  String get coverLabelPage => 'Page';
+
+  @override
+  String get coverDefaultName => 'Rafi';
+
+  @override
+  String get coverOldBooks => 'Past Volumes';
+
+  @override
+  String get coverOpenTodayButton => 'Open Today\'s Page';
+
+  @override
+  String get coverAccountSheetTitle => 'Khata Settings';
+
+  @override
+  String get coverLanguageLabel => 'Language';
+
+  @override
+  String get coverLangBangla => 'বাংলা';
+
+  @override
+  String get coverLangEnglish => 'English';
+
+  @override
+  String get coverSignOutButton => 'Sign Out';
+
+  @override
+  String get coverLoadDemoTitle => 'Load demo data?';
+
+  @override
+  String get coverLoadDemoBody =>
+      'Sample 21 Dec 2026 entries, Baki accounts, and rebuilt month summaries will be written to your ledger.';
+
+  @override
+  String get coverLoadDemoConfirm => 'Load Demo Data';
+
+  @override
+  String get coverLoadDemoSuccess => 'Demo data loaded';
+
+  @override
+  String get welcomeTitle => 'Welcome';
+
+  @override
+  String get welcomeSubtitle => 'Set up your new Lal Khata';
+
+  @override
+  String get welcomeNameLabel => 'Your Name';
+
+  @override
+  String get welcomeNameHint => 'e.g. Rafi';
+
+  @override
+  String get welcomeOpeningSection => 'Opening Balances (Optional)';
+
+  @override
+  String get welcomeOpeningCash => 'Cash in Hand';
+
+  @override
+  String get welcomeOpeningBkash => 'bKash';
+
+  @override
+  String get welcomeOpeningCard => 'Card';
+
+  @override
+  String get welcomeStartButton => 'Start My Khata';
+
+  @override
+  String get navToday => 'Today';
+
+  @override
+  String get navBaki => 'Baki';
+
+  @override
+  String get navMilan => 'Reconcile';
+
+  @override
+  String get navKhata => 'Khata';
+
+  @override
+  String get todaysPageTitle => 'Today\'s Page';
+
+  @override
+  String get otherDayPageTitle => 'Ledger Page';
+
+  @override
+  String pageBadge(String day) {
+    return 'Page $day';
+  }
+
+  @override
+  String get colNo => 'No.';
+
+  @override
+  String get colDescription => 'Description';
+
+  @override
+  String get colJoma => 'In';
+
+  @override
+  String get colKhoroch => 'Out';
+
+  @override
+  String get carryForwardLabel => 'Brought forward';
+
+  @override
+  String get todaysTotalLabel => 'Today\'s total';
+
+  @override
+  String get daysTotalLabel => 'Day\'s total';
+
+  @override
+  String get nextPageCarryLabel => 'Carried forward';
+
+  @override
+  String get writeFabLabel => 'Write';
+
+  @override
+  String get entryDeleted => 'Entry deleted';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get pageEmptyTitle => 'No entries on this page yet';
+
+  @override
+  String get pageEmptySubtitle =>
+      'Tap \"Write\" below to record your first entry';
+
+  @override
+  String get pageTomorrowLimit => 'Pages beyond tomorrow are not open yet';
+
+  @override
+  String get retryButton => 'Try Again';
+
+  @override
+  String get newEntryTitle => 'New Entry';
+
+  @override
+  String get editEntryTitle => 'Edit Entry';
+
+  @override
+  String writeSubtitleToday(String day) {
+    return 'Page $day · Today';
+  }
+
+  @override
+  String writeSubtitleDate(String day, String dateLabel) {
+    return 'Page $day · $dateLabel';
+  }
+
+  @override
+  String get typeJoma => 'In';
+
+  @override
+  String get typeKhoroch => 'Out';
+
+  @override
+  String get descriptionLabel => 'Description';
+
+  @override
+  String get descriptionHint => 'e.g. Lunch';
+
+  @override
+  String get amountLabel => 'Amount';
+
+  @override
+  String get catFood => 'Food';
+
+  @override
+  String get catTransport => 'Transport';
+
+  @override
+  String get catBill => 'Bill';
+
+  @override
+  String get catEducation => 'Education';
+
+  @override
+  String get catBazar => 'Bazar';
+
+  @override
+  String get catMedicine => 'Medicine';
+
+  @override
+  String get catOther => 'Other';
+
+  @override
+  String get sourceCash => 'Cash';
+
+  @override
+  String get sourceBkash => 'bKash';
+
+  @override
+  String get sourceCard => 'Card';
+
+  @override
+  String writeFooterNote(String day, String dateText) {
+    return 'Will be written on page $day · $dateText';
+  }
+
+  @override
+  String get writeSubmitButton => 'Write in Ledger';
+
+  @override
+  String get writeSaveChangesButton => 'Save';
+
+  @override
+  String get writeDeleteConfirmTitle => 'Delete this entry?';
+
+  @override
+  String get writeDeleteConfirmBody =>
+      'This entry will be removed and totals will recalculate.';
+
+  @override
+  String get writeDeleteConfirmAction => 'Delete';
+
+  @override
+  String get writeChangeDateTooltip => 'Change date';
+
+  @override
+  String get errorEnterDescription => 'Please enter a description';
+
+  @override
+  String get errorEnterAmount => 'Please enter an amount';
+
+  @override
+  String get bakiTitle => 'Baki Ledger';
+
+  @override
+  String get bakiSubtitle => 'Receivable & payable in one place';
+
+  @override
+  String get bakiTotalPabo => 'Total Receivable';
+
+  @override
+  String get bakiTotalDebo => 'Total Payable';
+
+  @override
+  String bakiNetMoreReceive(String amount) {
+    return 'Net: $amount Tk more to receive';
+  }
+
+  @override
+  String bakiNetMorePay(String amount) {
+    return 'Net: $amount Tk more to pay';
+  }
+
+  @override
+  String get bakiNetBalanced => 'Net: All settled';
+
+  @override
+  String get bakiFilterAll => 'All';
+
+  @override
+  String get bakiFilterPabo => 'Receive';
+
+  @override
+  String get bakiFilterDebo => 'Pay';
+
+  @override
+  String get bakiTagPabo => 'Receive';
+
+  @override
+  String get bakiTagDebo => 'Pay';
+
+  @override
+  String bakiDaysAgo(String days) {
+    return 'For $days days';
+  }
+
+  @override
+  String get bakiOngoing => 'Ongoing';
+
+  @override
+  String get bakiSendReminder => 'Send Reminder';
+
+  @override
+  String get bakiNoPhoneTooltip => 'Add a phone number to send a reminder';
+
+  @override
+  String get bakiMoneyReceived => 'Got Paid';
+
+  @override
+  String get bakiMoneyPaid => 'Settled';
+
+  @override
+  String get bakiAddMore => 'Add More';
+
+  @override
+  String bakiAddMoreTitle(String name) {
+    return '$name · Add More';
+  }
+
+  @override
+  String bakiReminderSmsBody(String name, String amount) {
+    return 'Assalamu Alaikum $name, per Lal Khata you have a due balance of ৳ $amount. Kindly settle at your convenience.';
+  }
+
+  @override
+  String get bakiSmsError => 'Could not open SMS app';
+
+  @override
+  String get bakiEmptyState => 'No baki records yet';
+
+  @override
+  String get bakiAddTitle => 'Add New Baki';
+
+  @override
+  String get bakiEditPersonTitle => 'Edit Person';
+
+  @override
+  String get bakiPersonNameLabel => 'Person or shop name';
+
+  @override
+  String get bakiPersonNameHint => 'e.g. Tanvir Bhai';
+
+  @override
+  String get bakiPhoneLabel => 'Phone number (optional)';
+
+  @override
+  String get bakiPhoneHint => '01XXXXXXXXX';
+
+  @override
+  String get bakiNoteLabel => 'Description';
+
+  @override
+  String get bakiNoteHint => 'e.g. Mess groceries';
+
+  @override
+  String get bakiDirectionLabel => 'Type';
+
+  @override
+  String get bakiSaveButton => 'Save';
+
+  @override
+  String get bakiCancelButton => 'Cancel';
+
+  @override
+  String get bakiSettleTitle => 'Settle Baki';
+
+  @override
+  String bakiSettlePromptPabo(String name) {
+    return 'How much did you receive from $name?';
+  }
+
+  @override
+  String bakiSettlePromptDebo(String name) {
+    return 'How much did you pay back to $name?';
+  }
+
+  @override
+  String get bakiSettleFullButton => 'Settle Full Balance';
+
+  @override
+  String get bakiOverpayError => 'Amount cannot exceed due balance';
+
+  @override
+  String get bakiSettleConfirm => 'Confirm';
+
+  @override
+  String get bakiSettleAlsoRecordLedger => 'Also record on today\'s page';
+
+  @override
+  String bakiSettleEntryDescPabo(String name) {
+    return 'Baki received · $name';
+  }
+
+  @override
+  String bakiSettleEntryDescDebo(String name) {
+    return 'Baki settled · $name';
+  }
+
+  @override
+  String get bakiSettleDefaultNotePabo => 'Payment received';
+
+  @override
+  String get bakiSettleDefaultNoteDebo => 'Settled payment';
+
+  @override
+  String get bakiMenuEdit => 'Edit';
+
+  @override
+  String get bakiMenuArchive => 'Archive';
+
+  @override
+  String get bakiMenuDelete => 'Delete';
+
+  @override
+  String bakiDeleteConfirmTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get bakiDeleteConfirmBody =>
+      'All Baki records for this person will be permanently deleted.';
+
+  @override
+  String bakiArchivedMessage(String name) {
+    return '$name has been archived';
+  }
+
+  @override
+  String get milanTitle => 'Hisab Milan';
+
+  @override
+  String milanSubtitle(String monthYear) {
+    return '$monthYear · Cash in hand';
+  }
+
+  @override
+  String get milanBookCashLabel => 'In Ledger';
+
+  @override
+  String get milanCountedCashLabel => 'You Counted';
+
+  @override
+  String get milanColNote => 'Note';
+
+  @override
+  String get milanColCount => 'Qty';
+
+  @override
+  String get milanColTotal => 'Total';
+
+  @override
+  String get milanTotalCounted => 'Total Counted';
+
+  @override
+  String milanNotesCount(String count) {
+    return '$count notes';
+  }
+
+  @override
+  String milanShortfallTitle(String amount) {
+    return '৳ $amount short';
+  }
+
+  @override
+  String get milanShortfallSubtitle => 'Forgot to write an expense?';
+
+  @override
+  String get milanShortfallButton => 'Record as Unknown Expense';
+
+  @override
+  String get milanUnknownExpenseDesc => 'Unknown expense';
+
+  @override
+  String milanSurplusTitle(String amount) {
+    return '৳ $amount extra';
+  }
+
+  @override
+  String get milanSurplusSubtitle => 'Forgot to write an income?';
+
+  @override
+  String get milanSurplusButton => 'Record as Unknown Income';
+
+  @override
+  String get milanUnknownIncomeDesc => 'Unknown income';
+
+  @override
+  String get milanMatchedTitle => 'Accounts Match';
+
+  @override
+  String get milanMatchedSubtitle => 'Ledger and cash in hand match perfectly';
+
+  @override
+  String get milanSealButton => 'Stamp Seal';
+
+  @override
+  String get milanSealedButton => 'Sealed';
+
+  @override
+  String get milanSealPlaceholder => 'Seal on\nmatch';
+
+  @override
+  String get milanSealMatched => 'Matched';
+
+  @override
+  String get milanSealDoneMessage =>
+      'Today\'s cash reconciliation has been sealed';
+
+  @override
+  String get authSignInTitle => 'Sign In to Ledger';
+
+  @override
+  String get authSignUpTitle => 'Open New Ledger';
+
+  @override
+  String get authNameLabel => 'Your Name';
+
+  @override
+  String get authEmailLabel => 'Email';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authForgotPassword => 'Forgot password?';
+
+  @override
+  String get authResetTitle => 'Reset Password';
+
+  @override
+  String get authResetSubtitle =>
+      'Enter your email to receive a password reset link.';
+
+  @override
+  String get authResetSendButton => 'Send Link';
+
+  @override
+  String get authResetSentMessage => 'Password reset link sent to your email';
+
+  @override
+  String get authSignInButton => 'Sign In';
+
+  @override
+  String get authSignUpButton => 'Open New Ledger';
+
+  @override
+  String get authGoogleButton => 'Continue with Google';
+
+  @override
+  String get authSwitchToSignUp => 'New user? Open a new ledger';
+
+  @override
+  String get authSwitchToSignIn => 'Already have an account? Sign in';
+
+  @override
+  String get authDemoButton => 'Open Demo Ledger';
+
+  @override
+  String get authDemoNotice =>
+      'Firebase is not configured yet — preview demo data in debug mode.';
+
+  @override
+  String get authSignOut => 'Sign Out';
+
+  @override
+  String get authErrorInvalidEmail => 'Enter a valid email address';
+
+  @override
+  String get authErrorShortPassword => 'Password must be at least 6 characters';
+
+  @override
+  String get authErrorEnterName => 'Enter your name';
+
+  @override
+  String get authErrorUserDisabled => 'This account has been disabled';
+
+  @override
+  String get authErrorUserNotFound => 'No account found with this email';
+
+  @override
+  String get authErrorWrongPassword => 'Incorrect email or password';
+
+  @override
+  String get authErrorEmailInUse => 'An account already exists with this email';
+
+  @override
+  String get authErrorWeakPassword =>
+      'Password is too weak — use at least 6 characters';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'Too many attempts — please try again later';
+
+  @override
+  String get authErrorNetwork =>
+      'No internet connection — please try again later';
+
+  @override
+  String get authErrorOperationNotAllowed =>
+      'This sign-in method is not enabled';
+
+  @override
+  String get authErrorDifferentCredential =>
+      'This email is linked to another sign-in method';
+
+  @override
+  String get authErrorGeneric => 'Sign in failed. Please try again.';
+
+  @override
+  String get loadingLabel => 'Loading...';
+
+  @override
+  String get genericError => 'Something went wrong';
+
+  @override
+  String get backTooltip => 'Back';
+
+  @override
+  String get closeTooltip => 'Close';
+
+  @override
+  String get addBakiTooltip => 'Add new baki';
+
+  @override
+  String get decreaseNoteTooltip => 'Decrease note count';
+
+  @override
+  String get increaseNoteTooltip => 'Increase note count';
+
+  @override
+  String get backspaceTooltip => 'Backspace';
+
+  @override
+  String semanticsEntryRow(String description, String type, String amount) {
+    return '$description, $type, $amount taka';
+  }
+
+  @override
+  String semanticsCoverNameTap(String name) {
+    return 'Owner name $name, tap to open language and sign-out settings';
+  }
+
+  @override
+  String get writeSaveError => 'Could not save changes. Please try again.';
+
+  @override
+  String get monthSummaryTitle => 'Volume Summary';
+
+  @override
+  String get monthSummaryOpeningCarry => 'Opening Balance';
+
+  @override
+  String get monthSummaryTotalJoma => 'Total In';
+
+  @override
+  String get monthSummaryTotalKhoroch => 'Total Out';
+
+  @override
+  String get monthSummaryClosingCarry => 'Closing Balance';
+
+  @override
+  String get monthSummaryCategoriesHeading => 'Expense Categories';
+
+  @override
+  String get monthSummaryColCategory => 'Category';
+
+  @override
+  String get monthSummaryColCount => 'Count';
+
+  @override
+  String get monthSummaryColTotal => 'Total';
+
+  @override
+  String get monthSummaryColShare => 'Share';
+
+  @override
+  String get monthSummaryTotalRow => 'Total';
+
+  @override
+  String get monthSummarySourcesHeading => 'By Source';
+
+  @override
+  String get monthSummaryColSource => 'Source';
+
+  @override
+  String get monthSummaryOpenFirstPage => 'Open First Page';
+
+  @override
+  String get monthSummaryEmpty => 'No entries in this volume yet';
+
+  @override
+  String get monthSummaryPrevTooltip => 'Previous volume';
+
+  @override
+  String get monthSummaryNextTooltip => 'Next volume';
+
+  @override
+  String get dateJumpTitle => 'Go to Date';
+
+  @override
+  String get dateJumpSearchHint => 'Search entries';
+
+  @override
+  String get dateJumpToday => 'Today';
+
+  @override
+  String get dateJumpNoResults => 'Nothing found';
+
+  @override
+  String get dateJumpPrevMonthTooltip => 'Previous month';
+
+  @override
+  String get dateJumpNextMonthTooltip => 'Next month';
+
+  @override
+  String get settingsSectionSecurity => 'Security';
+
+  @override
+  String get settingsSectionOpening => 'Opening Balance';
+
+  @override
+  String get settingsSectionAccount => 'Account';
+
+  @override
+  String get appLockTitle => 'App Lock';
+
+  @override
+  String get appLockHelperEnabled =>
+      'Phone screen lock will be required to open the ledger';
+
+  @override
+  String get appLockHelperUnavailable => 'Turn on phone screen lock first';
+
+  @override
+  String get appLockLockedText => 'Ledger is locked';
+
+  @override
+  String get appLockUnlockButton => 'Unlock';
+
+  @override
+  String get appLockAuthReason => 'Verify your identity to open the ledger';
+
+  @override
+  String get appLockAuthFailed => 'Could not unlock. Please try again.';
+
+  @override
+  String get openingEditTitle => 'Opening Balance';
+
+  @override
+  String get openingEditSubtitle =>
+      'Edit starting Cash, bKash, and Card amounts';
+
+  @override
+  String get openingEditWarning =>
+      'This will change the carried balance on all pages.';
+
+  @override
+  String get openingEditSaved => 'Opening balances updated';
+
+  @override
+  String get deleteAccountTitle => 'Delete Account';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'All entries will be permanently deleted. This cannot be undone.';
+
+  @override
+  String get deleteAccountRequiresRecentLogin => 'Please sign in again and try';
+
+  @override
+  String get reminderTitle => 'Daily Reminder';
+
+  @override
+  String get reminderTimeLabel => 'Time';
+
+  @override
+  String get reminderNotificationBody => 'Have you written today\'s expenses?';
+
+  @override
+  String get reminderChannelName => 'Daily Ledger Reminder';
+
+  @override
+  String get reminderChannelDesc =>
+      'Daily reminder to write today\'s expenses in Lal Khata';
+
+  @override
+  String get reminderPermissionDenied =>
+      'Notification permission was not granted';
+
+  @override
+  String get bakiSettledLabel => 'Settled';
+
+  @override
+  String get monthSummaryMilanHeading => 'Cash Reconciliation';
+
+  @override
+  String get monthSummarySealedDays => 'Days Sealed';
+
+  @override
+  String get monthSummaryUnknownExpense => 'Unknown Expense';
+
+  @override
+  String get monthSummaryUnknownIncome => 'Unknown Income';
+
+  @override
+  String milanStreakBanner(String days) {
+    return '$days-day seal streak';
+  }
+
+  @override
+  String semanticsDaySealed(String date) {
+    return '$date, sealed';
+  }
+
+  @override
+  String semanticsDayUnsealed(String date) {
+    return '$date, not sealed';
+  }
+
+  @override
+  String semanticsDayFuture(String date) {
+    return '$date, upcoming day';
+  }
+
+  @override
+  String get bazarListTitle => 'Bazar List';
+
+  @override
+  String get bazarListSubtitle => 'Write down what to buy';
+
+  @override
+  String get bazarListCheckedSemantics => 'Purchased';
+
+  @override
+  String get bazarListItemHint => 'Item name';
+
+  @override
+  String get bazarListEstimateHint => 'Estimated price (optional)';
+
+  @override
+  String get bazarListAddButton => 'Add';
+
+  @override
+  String bazarListEstimatedTotal(String amount) {
+    return 'Estimated total $amount';
+  }
+
+  @override
+  String get bazarListFinishButton => 'Done shopping, write to ledger';
+
+  @override
+  String get bazarListEmpty => 'List is empty. Add items to buy.';
+
+  @override
+  String get bazarListErrorEnterName => 'Enter item name';
+
+  @override
+  String get smsPasteTitle => 'Write from Message';
+
+  @override
+  String get smsPasteHint => 'Paste bKash message here';
+
+  @override
+  String get smsPasteReadButton => 'Read';
+
+  @override
+  String get smsPasteFillButton => 'Fill Form';
+
+  @override
+  String get smsPasteNoAmount => 'Could not find an amount in the message';
+
+  @override
+  String get smsPasteNumberLabel => 'Number';
+
+  @override
+  String get smsDescReceived => 'bKash received';
+
+  @override
+  String get smsDescSent => 'bKash sent';
+
+  @override
+  String get deleteAccountReauthTitle => 'Verify Your Identity';
+
+  @override
+  String get deleteAccountReauthPasswordBody =>
+      'Enter your password before deleting your account.';
+
+  @override
+  String get deleteAccountReauthCancelled =>
+      'Verification cancelled. No data was deleted.';
+
+  @override
+  String get deleteAccountReauthFailed =>
+      'Verification failed. No data was deleted.';
+
+  @override
+  String get deleteAccountDataDeletedAuthFailed =>
+      'All data was deleted, but removing the account failed. Please sign in again and try.';
+
+  @override
+  String get openingDateLabel => 'Opening Date';
+
+  @override
+  String get errorDateBeforeOpening =>
+      'Cannot write on a date before the opening date';
+
+  @override
+  String get errorOpeningDateAfterEntries =>
+      'Entries exist on earlier dates, so the opening date cannot be moved later';
+
+  @override
+  String get bakiTxnEditTitle => 'Edit Transaction';
+
+  @override
+  String get bakiTxnDeleteConfirmTitle => 'Delete this transaction?';
+
+  @override
+  String get bakiTxnDeleteConfirmBody =>
+      'This transaction will be removed and the balance will recalculate.';
+}
