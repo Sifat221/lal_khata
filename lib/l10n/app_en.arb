@@ -183,6 +183,7 @@
   "authErrorNetwork": "No internet connection — please try again later",
   "authErrorOperationNotAllowed": "This sign-in method is not enabled",
   "authErrorDifferentCredential": "This email is linked to another sign-in method",
+  "authErrorPopupBlocked": "Your browser blocked the sign-in popup. Allow popups or sign in with email instead.",
   "authErrorGeneric": "Sign in failed. Please try again.",
   "loadingLabel": "Loading...",
   "genericError": "Something went wrong",

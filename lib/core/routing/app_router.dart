@@ -31,7 +31,8 @@ class _RouterGateNotifier extends ChangeNotifier {
   _RouterGateNotifier({
     required AuthRepository authRepo,
     required this.ledgerRepo,
-  }) : _user = authRepo.currentUser {
+  }) : _user = authRepo.currentUser,
+       _authResolved = authRepo.currentUser != null {
     _authSub = authRepo.authStateChanges().listen(_onAuthChanged);
     if (_user != null) {
       _subscribeProfile(_user!.uid);
@@ -43,16 +44,19 @@ class _RouterGateNotifier extends ChangeNotifier {
   StreamSubscription<UserLedgerProfile?>? _profileSub;
 
   AppUser? _user;
+  bool _authResolved;
   String? _profileUid;
   bool _profileResolved = false;
   bool _hasProfile = false;
 
   AppUser? get user => _user;
+  bool get authResolved => _authResolved;
   bool get profileResolved => _profileResolved;
   bool get hasProfile => _hasProfile;
 
   void _onAuthChanged(AppUser? nextUser) {
     final prevUid = _user?.uid;
+    _authResolved = true;
     _user = nextUser;
     if (nextUser == null) {
       _profileSub?.cancel();
@@ -104,6 +108,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/cover',
     refreshListenable: gate,
     redirect: (context, state) {
+      if (!gate.authResolved) {
+        return null;
+      }
+
       final isSignedIn = gate.user != null;
       final loc = state.matchedLocation;
       final onAuth = loc == '/sign-in' || loc == '/auth';

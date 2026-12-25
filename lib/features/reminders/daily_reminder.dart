@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../core/config/platform_capabilities.dart';
 import '../../core/utils/app_clock.dart';
 
 const int kDailyReminderNotificationId = 1001;
@@ -35,12 +36,16 @@ class LocalNotificationReminderGateway implements DailyReminderGateway {
   LocalNotificationReminderGateway({
     FlutterLocalNotificationsPlugin? plugin,
     this.clock,
-  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  }) : _injectedPlugin = plugin;
 
-  final FlutterLocalNotificationsPlugin _plugin;
+  final FlutterLocalNotificationsPlugin? _injectedPlugin;
+  FlutterLocalNotificationsPlugin? _lazyPlugin;
   final Clock? clock;
   bool _initialized = false;
   static bool _tzInitialized = false;
+
+  FlutterLocalNotificationsPlugin get _instance =>
+      _injectedPlugin ?? (_lazyPlugin ??= FlutterLocalNotificationsPlugin());
 
   void _ensureTimeZone() {
     if (_tzInitialized) return;
@@ -81,7 +86,7 @@ class LocalNotificationReminderGateway implements DailyReminderGateway {
       iOS: darwinInit,
       macOS: darwinInit,
     );
-    await _plugin.initialize(settings);
+    await _instance.initialize(settings);
     _initialized = true;
   }
 
@@ -91,7 +96,7 @@ class LocalNotificationReminderGateway implements DailyReminderGateway {
     try {
       await _ensureInitialized();
       if (defaultTargetPlatform == TargetPlatform.android) {
-        final androidPlugin = _plugin
+        final androidPlugin = _instance
             .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin
             >();
@@ -99,7 +104,7 @@ class LocalNotificationReminderGateway implements DailyReminderGateway {
         return granted ?? true;
       }
       if (defaultTargetPlatform == TargetPlatform.iOS) {
-        final iosPlugin = _plugin
+        final iosPlugin = _instance
             .resolvePlatformSpecificImplementation<
               IOSFlutterLocalNotificationsPlugin
             >();
@@ -152,7 +157,7 @@ class LocalNotificationReminderGateway implements DailyReminderGateway {
       iOS: const DarwinNotificationDetails(),
     );
 
-    await _plugin.zonedSchedule(
+    await _instance.zonedSchedule(
       kDailyReminderNotificationId,
       title,
       body,
@@ -168,7 +173,7 @@ class LocalNotificationReminderGateway implements DailyReminderGateway {
     if (kIsWeb) return;
     try {
       await _ensureInitialized();
-      await _plugin.cancel(kDailyReminderNotificationId);
+      await _instance.cancel(kDailyReminderNotificationId);
     } catch (_) {
       // Ignore cancel errors on unsupported platforms/test harnesses.
     }
@@ -203,6 +208,10 @@ final dailyReminderGatewayProvider = Provider<DailyReminderGateway>((ref) {
 class DailyReminderNotifier extends Notifier<DailyReminderState> {
   @override
   DailyReminderState build() {
+    final caps = ref.watch(platformCapabilitiesProvider);
+    if (!caps.supportsDailyReminder) {
+      return const DailyReminderState();
+    }
     unawaited(_load());
     return const DailyReminderState();
   }
@@ -236,6 +245,9 @@ class DailyReminderNotifier extends Notifier<DailyReminderState> {
     String channelName = 'Daily Reminder',
     String channelDescription = 'Daily reminder notification',
   }) async {
+    if (!ref.read(platformCapabilitiesProvider).supportsDailyReminder) {
+      return false;
+    }
     final gateway = ref.read(dailyReminderGatewayProvider);
     if (!next) {
       await gateway.cancel();
@@ -272,6 +284,7 @@ class DailyReminderNotifier extends Notifier<DailyReminderState> {
     String channelName = 'Daily Reminder',
     String channelDescription = 'Daily reminder notification',
   }) async {
+    if (!ref.read(platformCapabilitiesProvider).supportsDailyReminder) return;
     final updated = state.copyWith(hour: hour, minute: minute);
     state = updated;
     await _save(updated);
@@ -290,6 +303,7 @@ class DailyReminderNotifier extends Notifier<DailyReminderState> {
   }
 
   Future<void> disableSilently() async {
+    if (!ref.read(platformCapabilitiesProvider).supportsDailyReminder) return;
     await ref.read(dailyReminderGatewayProvider).cancel();
     final updated = state.copyWith(enabled: false);
     state = updated;

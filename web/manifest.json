@@ -1,35 +1,35 @@
 {
-    "name": "লাল খাতা — Lal Khata",
-    "short_name": "লাল খাতা",
-    "start_url": ".",
-    "display": "standalone",
-    "background_color": "#7B1E1E",
-    "theme_color": "#7B1E1E",
-    "description": "Lal Khata (লাল খাতা) — A Bangla-first cloth-bound money-book app.",
-    "orientation": "portrait-primary",
-    "prefer_related_applications": false,
-    "icons": [
-        {
-            "src": "icons/Icon-192.png",
-            "sizes": "192x192",
-            "type": "image/png"
-        },
-        {
-            "src": "icons/Icon-512.png",
-            "sizes": "512x512",
-            "type": "image/png"
-        },
-        {
-            "src": "icons/Icon-maskable-192.png",
-            "sizes": "192x192",
-            "type": "image/png",
-            "purpose": "maskable"
-        },
-        {
-            "src": "icons/Icon-maskable-512.png",
-            "sizes": "512x512",
-            "type": "image/png",
-            "purpose": "maskable"
-        }
-    ]
+  "name": "লাল খাতা",
+  "short_name": "লাল খাতা",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF4E2",
+  "theme_color": "#7B1E1E",
+  "description": "লাল খাতা — প্রতিদিনের হিসাব, বাকি ও নগদ মিলানোর বাংলা খাতা অ্যাপ।",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

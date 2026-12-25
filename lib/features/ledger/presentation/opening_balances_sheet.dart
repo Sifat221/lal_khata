@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/platform_capabilities.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/bangla_formatters.dart';
@@ -58,7 +59,7 @@ String _paisaToRaw(int paisa) {
   return rem == 0 ? '$whole' : '$whole.${rem.toString().padLeft(2, '0')}';
 }
 
-class _BanglaAmountKeypadSheet extends StatefulWidget {
+class _BanglaAmountKeypadSheet extends ConsumerStatefulWidget {
   const _BanglaAmountKeypadSheet({
     required this.title,
     required this.initialPaisa,
@@ -70,11 +71,12 @@ class _BanglaAmountKeypadSheet extends StatefulWidget {
   final String keyPrefix;
 
   @override
-  State<_BanglaAmountKeypadSheet> createState() =>
+  ConsumerState<_BanglaAmountKeypadSheet> createState() =>
       _BanglaAmountKeypadSheetState();
 }
 
-class _BanglaAmountKeypadSheetState extends State<_BanglaAmountKeypadSheet> {
+class _BanglaAmountKeypadSheetState
+    extends ConsumerState<_BanglaAmountKeypadSheet> {
   late String _raw;
 
   @override
@@ -134,6 +136,9 @@ class _BanglaAmountKeypadSheetState extends State<_BanglaAmountKeypadSheet> {
                 buttonHeight: 48,
                 isBangla: isBangla,
                 backspaceTooltip: l10n.backspaceTooltip,
+                enablePhysicalKeyboard: ref
+                    .watch(platformCapabilitiesProvider)
+                    .supportsPhysicalKeyboardKeypad,
                 onDigit: (d) =>
                     setState(() => _raw = BanglaKeypad.appendDigit(_raw, d)),
                 onDecimal: () =>
@@ -141,6 +146,9 @@ class _BanglaAmountKeypadSheetState extends State<_BanglaAmountKeypadSheet> {
                 onBackspace: () =>
                     setState(() => _raw = BanglaKeypad.backspace(_raw)),
                 onClear: () => setState(() => _raw = ''),
+                onEnter: () => Navigator.of(
+                  context,
+                ).pop(BanglaFormatters.parseTakaToPaisa(_raw)),
               ),
               const SizedBox(height: 14),
               Row(

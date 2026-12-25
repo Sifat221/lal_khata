@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/platform_capabilities.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/bangla_formatters.dart';
@@ -578,6 +579,9 @@ class _WriteEntryScreenState extends ConsumerState<WriteEntryScreen> {
                         BanglaKeypad(
                           isBangla: isBangla,
                           backspaceTooltip: l10n.backspaceTooltip,
+                          enablePhysicalKeyboard: ref
+                              .watch(platformCapabilitiesProvider)
+                              .supportsPhysicalKeyboardKeypad,
                           onDigit: (d) => setState(
                             () => _rawAmount = BanglaKeypad.appendDigit(
                               _rawAmount,
@@ -595,6 +599,7 @@ class _WriteEntryScreenState extends ConsumerState<WriteEntryScreen> {
                             ),
                           ),
                           onClear: () => setState(() => _rawAmount = ''),
+                          onEnter: () => _submit(l10n),
                         ),
                         const SizedBox(height: 14),
 

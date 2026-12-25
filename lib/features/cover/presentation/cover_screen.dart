@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/platform_capabilities.dart';
 import '../../../core/data/demo_seed_data.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -60,7 +61,9 @@ class _CoverScreenState extends ConsumerState<CoverScreen> {
     required String email,
   }) async {
     // Refresh device screen-lock support asynchronously while opening immediately.
-    unawaited(ref.read(appLockProvider.notifier).refreshSupport());
+    if (ref.read(platformCapabilitiesProvider).supportsAppLock) {
+      unawaited(ref.read(appLockProvider.notifier).refreshSupport());
+    }
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -517,11 +520,12 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
       try {
         await authRepo.reauthenticateWithPassword(password);
       } on AuthFailure catch (e) {
-        showAppSnackBar(
-          e.code == 'cancelled'
-              ? l10n.deleteAccountReauthCancelled
-              : l10n.deleteAccountReauthFailed,
-        );
+        final msg = switch (e.code) {
+          'cancelled' => l10n.deleteAccountReauthCancelled,
+          'popup-blocked' => l10n.authErrorPopupBlocked,
+          _ => l10n.deleteAccountReauthFailed,
+        };
+        showAppSnackBar(msg);
         if (mounted) setState(() => _deletingAccount = false);
         return;
       } catch (_) {
@@ -534,11 +538,12 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
       try {
         await authRepo.reauthenticateWithGoogle();
       } on AuthFailure catch (e) {
-        showAppSnackBar(
-          e.code == 'cancelled'
-              ? l10n.deleteAccountReauthCancelled
-              : l10n.deleteAccountReauthFailed,
-        );
+        final msg = switch (e.code) {
+          'cancelled' => l10n.deleteAccountReauthCancelled,
+          'popup-blocked' => l10n.authErrorPopupBlocked,
+          _ => l10n.deleteAccountReauthFailed,
+        };
+        showAppSnackBar(msg);
         if (mounted) setState(() => _deletingAccount = false);
         return;
       } catch (_) {
@@ -586,6 +591,9 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
     final l10n = AppLocalizations.of(context);
     final activeLocale = ref.watch(appLocaleProvider);
     final isBn = activeLocale.languageCode == 'bn';
+    final caps = ref.watch(platformCapabilitiesProvider);
+    final showSecuritySection =
+        caps.supportsAppLock || caps.supportsDailyReminder;
     final lockState = ref.watch(appLockProvider);
     final reminderState = ref.watch(dailyReminderProvider);
     final profile =
@@ -664,150 +672,83 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
               ),
               const SizedBox(height: 18),
 
-              // Section 2: নিরাপত্তা (App Lock + Daily Reminder)
-              _SettingsSectionHeader(title: l10n.settingsSectionSecurity),
-              const SizedBox(height: 8),
-              _SettingsPaperCard(
-                children: [
-                  // B3: অ্যাপ লক
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.appLockTitle,
-                                style: AppTheme.uiText(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: lockState.deviceSupported
-                                      ? AppColors.ink
-                                      : AppColors.muted,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                lockState.deviceSupported
-                                    ? l10n.appLockHelperEnabled
-                                    : l10n.appLockHelperUnavailable,
-                                key: const ValueKey('app_lock_helper_text'),
-                                style: AppTheme.uiText(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w400,
-                                  color: AppColors.muted,
-                                ),
-                              ),
-                            ],
-                          ),
+              // Section 2: নিরাপত্তা (App Lock + Daily Reminder — mobile only)
+              if (showSecuritySection) ...[
+                _SettingsSectionHeader(title: l10n.settingsSectionSecurity),
+                const SizedBox(height: 8),
+                _SettingsPaperCard(
+                  children: [
+                    // B3: অ্যাপ লক
+                    if (caps.supportsAppLock)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
                         ),
-                        const SizedBox(width: 8),
-                        Switch(
-                          key: const ValueKey('app_lock_switch'),
-                          value: lockState.enabled,
-                          activeTrackColor: AppColors.maroon,
-                          activeThumbColor: AppColors.goldLight,
-                          onChanged: lockState.deviceSupported
-                              ? (next) async {
-                                  final ok = await ref
-                                      .read(appLockProvider.notifier)
-                                      .setEnabled(
-                                        next,
-                                        reason: l10n.appLockAuthReason,
-                                      );
-                                  if (!ok && next) {
-                                    showAppSnackBar(l10n.appLockAuthFailed);
-                                  }
-                                }
-                              : null,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: AppColors.ruleTan,
-                  ),
-
-                  // B6: রোজ মনে করিয়ে দিন
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.reminderTitle,
-                            style: AppTheme.uiText(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.ink,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.appLockTitle,
+                                    style: AppTheme.uiText(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: lockState.deviceSupported
+                                          ? AppColors.ink
+                                          : AppColors.muted,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    lockState.deviceSupported
+                                        ? l10n.appLockHelperEnabled
+                                        : l10n.appLockHelperUnavailable,
+                                    key: const ValueKey('app_lock_helper_text'),
+                                    style: AppTheme.uiText(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.muted,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: 8),
+                            Switch(
+                              key: const ValueKey('app_lock_switch'),
+                              value: lockState.enabled,
+                              activeTrackColor: AppColors.maroon,
+                              activeThumbColor: AppColors.goldLight,
+                              onChanged: lockState.deviceSupported
+                                  ? (next) async {
+                                      final ok = await ref
+                                          .read(appLockProvider.notifier)
+                                          .setEnabled(
+                                            next,
+                                            reason: l10n.appLockAuthReason,
+                                          );
+                                      if (!ok && next) {
+                                        showAppSnackBar(l10n.appLockAuthFailed);
+                                      }
+                                    }
+                                  : null,
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
-                        Switch(
-                          key: const ValueKey('reminder_switch'),
-                          value: reminderState.enabled,
-                          activeTrackColor: AppColors.maroon,
-                          activeThumbColor: AppColors.goldLight,
-                          onChanged: (next) async {
-                            final ok = await ref
-                                .read(dailyReminderProvider.notifier)
-                                .setEnabled(
-                                  next,
-                                  title: l10n.appTitle,
-                                  body: l10n.reminderNotificationBody,
-                                  channelName: l10n.reminderChannelName,
-                                  channelDescription: l10n.reminderChannelDesc,
-                                );
-                            if (!ok && next) {
-                              showAppSnackBar(l10n.reminderPermissionDenied);
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: AppColors.ruleTan,
-                  ),
-                  InkWell(
-                    key: const ValueKey('reminder_time_row'),
-                    onTap: () async {
-                      final picked = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay(
-                          hour: reminderState.hour,
-                          minute: reminderState.minute,
-                        ),
-                      );
-                      if (picked != null) {
-                        await ref
-                            .read(dailyReminderProvider.notifier)
-                            .setTime(
-                              hour: picked.hour,
-                              minute: picked.minute,
-                              title: l10n.appTitle,
-                              body: l10n.reminderNotificationBody,
-                              channelName: l10n.reminderChannelName,
-                              channelDescription: l10n.reminderChannelDesc,
-                            );
-                      }
-                    },
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      child: Padding(
+                      ),
+                    if (caps.supportsAppLock && caps.supportsDailyReminder)
+                      const Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: AppColors.ruleTan,
+                      ),
+
+                    // B6: রোজ মনে করিয়ে দিন
+                    if (caps.supportsDailyReminder) ...[
+                      Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 10,
@@ -816,40 +757,116 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
                           children: [
                             Expanded(
                               child: Text(
-                                l10n.reminderTimeLabel,
+                                l10n.reminderTitle,
                                 style: AppTheme.uiText(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.muted,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.ink,
                                 ),
                               ),
                             ),
-                            Text(
-                              BanglaFormatters.formatTimeOfDay(
-                                reminderState.hour,
-                                reminderState.minute,
-                                bangla: isBn,
-                              ),
-                              key: const ValueKey('reminder_time_text'),
-                              style: AppTheme.ledgerText(
-                                fontSize: 16.5,
-                                color: AppColors.ink,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            const Icon(
-                              Icons.chevron_right,
-                              size: 18,
-                              color: AppColors.muted,
+                            const SizedBox(width: 8),
+                            Switch(
+                              key: const ValueKey('reminder_switch'),
+                              value: reminderState.enabled,
+                              activeTrackColor: AppColors.maroon,
+                              activeThumbColor: AppColors.goldLight,
+                              onChanged: (next) async {
+                                final ok = await ref
+                                    .read(dailyReminderProvider.notifier)
+                                    .setEnabled(
+                                      next,
+                                      title: l10n.appTitle,
+                                      body: l10n.reminderNotificationBody,
+                                      channelName: l10n.reminderChannelName,
+                                      channelDescription:
+                                          l10n.reminderChannelDesc,
+                                    );
+                                if (!ok && next) {
+                                  showAppSnackBar(
+                                    l10n.reminderPermissionDenied,
+                                  );
+                                }
+                              },
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
+                      const Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: AppColors.ruleTan,
+                      ),
+                      InkWell(
+                        key: const ValueKey('reminder_time_row'),
+                        onTap: () async {
+                          final picked = await showTimePicker(
+                            context: context,
+                            initialTime: TimeOfDay(
+                              hour: reminderState.hour,
+                              minute: reminderState.minute,
+                            ),
+                          );
+                          if (picked != null) {
+                            await ref
+                                .read(dailyReminderProvider.notifier)
+                                .setTime(
+                                  hour: picked.hour,
+                                  minute: picked.minute,
+                                  title: l10n.appTitle,
+                                  body: l10n.reminderNotificationBody,
+                                  channelName: l10n.reminderChannelName,
+                                  channelDescription: l10n.reminderChannelDesc,
+                                );
+                          }
+                        },
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    l10n.reminderTimeLabel,
+                                    style: AppTheme.uiText(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.muted,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  BanglaFormatters.formatTimeOfDay(
+                                    reminderState.hour,
+                                    reminderState.minute,
+                                    bangla: isBn,
+                                  ),
+                                  key: const ValueKey('reminder_time_text'),
+                                  style: AppTheme.ledgerText(
+                                    fontSize: 16.5,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.chevron_right,
+                                  size: 18,
+                                  color: AppColors.muted,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 18),
+              ],
 
               // Section 3: শুরুর টাকা
               _SettingsSectionHeader(title: l10n.settingsSectionOpening),

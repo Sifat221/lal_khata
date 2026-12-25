@@ -609,6 +609,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This email is linked to another sign-in method';
 
   @override
+  String get authErrorPopupBlocked =>
+      'Your browser blocked the sign-in popup. Allow popups or sign in with email instead.';
+
+  @override
   String get authErrorGeneric => 'Sign in failed. Please try again.';
 
   @override

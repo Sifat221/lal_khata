@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/config/platform_capabilities.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/bangla_formatters.dart';
@@ -32,7 +33,10 @@ class _BakiScreenState extends ConsumerState<BakiScreen> {
     BakiPerson person,
     bool isBangla,
   ) async {
-    if (!person.hasPhone) return;
+    if (!ref.read(platformCapabilitiesProvider).supportsSmsLauncher ||
+        !person.hasPhone) {
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final amountText = BanglaFormatters.formatPaisa(
       person.absBalancePaisa,
@@ -169,6 +173,56 @@ class _BakiScreenState extends ConsumerState<BakiScreen> {
             final currentPaisa = BanglaFormatters.parseTakaToPaisa(rawAmount);
             final isOverpay = currentPaisa > person.absBalancePaisa;
             final shownError = isOverpay ? l10n.bakiOverpayError : errorMsg;
+            final supportsPhysicalKeyboard = ref
+                .read(platformCapabilitiesProvider)
+                .supportsPhysicalKeyboardKeypad;
+
+            void confirmSettle() {
+              final paisa = BanglaFormatters.parseTakaToPaisa(rawAmount);
+              if (paisa <= 0) {
+                setSheetState(() => errorMsg = l10n.errorEnterAmount);
+                return;
+              }
+              if (paisa > person.absBalancePaisa) {
+                setSheetState(() => errorMsg = l10n.bakiOverpayError);
+                return;
+              }
+
+              final today = ref.read(todayDateKeyProvider);
+              final now = ref.read(clockProvider)();
+              final delta = isPabo ? -paisa : paisa;
+              final linkedEntry = alsoRecordInLedger
+                  ? LedgerEntry(
+                      id: '',
+                      type: isPabo ? EntryType.joma : EntryType.khoroch,
+                      amountPaisa: paisa,
+                      description: isPabo
+                          ? l10n.bakiSettleEntryDescPabo(person.name)
+                          : l10n.bakiSettleEntryDescDebo(person.name),
+                      category: null,
+                      source: PaymentSource.cash,
+                      date: today,
+                      monthKey: DateKey.monthOf(today),
+                      createdAt: now,
+                    )
+                  : null;
+
+              ref.read(bakiRepositoryProvider).addTxnToPerson(
+                uid: user.uid,
+                person: person,
+                amountPaisa: paisa,
+                deltaPaisa: delta,
+                kind: isPabo ? BakiTxnKind.received : BakiTxnKind.paid,
+                description: isPabo
+                    ? l10n.bakiSettleDefaultNotePabo
+                    : l10n.bakiSettleDefaultNoteDebo,
+                dateKey: today,
+                now: now,
+                linkedLedgerEntry: linkedEntry,
+              );
+
+              Navigator.of(ctx).pop();
+            }
 
             return SafeArea(
               top: false,
@@ -261,6 +315,7 @@ class _BakiScreenState extends ConsumerState<BakiScreen> {
                         buttonHeight: 46,
                         isBangla: isBangla,
                         backspaceTooltip: l10n.backspaceTooltip,
+                        enablePhysicalKeyboard: supportsPhysicalKeyboard,
                         onDigit: (d) => setSheetState(() {
                           rawAmount = BanglaKeypad.appendDigit(rawAmount, d);
                           errorMsg = null;
@@ -277,6 +332,7 @@ class _BakiScreenState extends ConsumerState<BakiScreen> {
                           rawAmount = '';
                           errorMsg = null;
                         }),
+                        onEnter: isOverpay ? null : confirmSettle,
                       ),
                       const SizedBox(height: 6),
                       CheckboxListTile(
@@ -321,79 +377,7 @@ class _BakiScreenState extends ConsumerState<BakiScreen> {
                               constraints: const BoxConstraints(minHeight: 48),
                               child: ElevatedButton(
                                 key: const ValueKey('settle_confirm_btn'),
-                                onPressed: isOverpay
-                                    ? null
-                                    : () {
-                                        final paisa =
-                                            BanglaFormatters.parseTakaToPaisa(
-                                              rawAmount,
-                                            );
-                                        if (paisa <= 0) {
-                                          setSheetState(
-                                            () =>
-                                                errorMsg = l10n.errorEnterAmount,
-                                          );
-                                          return;
-                                        }
-                                        if (paisa > person.absBalancePaisa) {
-                                          setSheetState(
-                                            () => errorMsg =
-                                                l10n.bakiOverpayError,
-                                          );
-                                          return;
-                                        }
-
-                                        final today = ref.read(
-                                          todayDateKeyProvider,
-                                        );
-                                        final now = ref.read(clockProvider)();
-                                        final delta = isPabo ? -paisa : paisa;
-                                        final linkedEntry = alsoRecordInLedger
-                                            ? LedgerEntry(
-                                                id: '',
-                                                type: isPabo
-                                                    ? EntryType.joma
-                                                    : EntryType.khoroch,
-                                                amountPaisa: paisa,
-                                                description: isPabo
-                                                    ? l10n
-                                                          .bakiSettleEntryDescPabo(
-                                                            person.name,
-                                                          )
-                                                    : l10n
-                                                          .bakiSettleEntryDescDebo(
-                                                            person.name,
-                                                          ),
-                                                category: null,
-                                                source: PaymentSource.cash,
-                                                date: today,
-                                                monthKey: DateKey.monthOf(
-                                                  today,
-                                                ),
-                                                createdAt: now,
-                                              )
-                                            : null;
-
-                                        ref
-                                            .read(bakiRepositoryProvider)
-                                            .addTxnToPerson(
-                                              uid: user.uid,
-                                              person: person,
-                                              amountPaisa: paisa,
-                                              deltaPaisa: delta,
-                                              kind: isPabo
-                                                  ? BakiTxnKind.received
-                                                  : BakiTxnKind.paid,
-                                              description: isPabo
-                                                  ? l10n.bakiSettleDefaultNotePabo
-                                                  : l10n.bakiSettleDefaultNoteDebo,
-                                              dateKey: today,
-                                              now: now,
-                                              linkedLedgerEntry: linkedEntry,
-                                            );
-
-                                        Navigator.of(ctx).pop();
-                                      },
+                                onPressed: isOverpay ? null : confirmSettle,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.maroon,
                                   foregroundColor: AppColors.goldLight,
@@ -1853,6 +1837,7 @@ class _BakiPersonCard extends ConsumerWidget {
     final trimmedName = person.name.trim();
     final monogram = trimmedName.isEmpty ? '?' : trimmedName.characters.first;
 
+    final supportsSms = ref.watch(platformCapabilitiesProvider).supportsSmsLauncher;
     final txnsAsync = expanded
         ? ref.watch(bakiPersonTxnsProvider(person.id))
         : null;
@@ -2073,30 +2058,76 @@ class _BakiPersonCard extends ConsumerWidget {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Expanded(
-                        child: isPabo
-                            ? Tooltip(
-                                message: person.hasPhone
-                                    ? l10n.bakiSendReminder
-                                    : l10n.bakiNoPhoneTooltip,
-                                child: ConstrainedBox(
+                      if (!isPabo || supportsSms) ...[
+                        Expanded(
+                          child: isPabo
+                              ? Tooltip(
+                                  message: person.hasPhone
+                                      ? l10n.bakiSendReminder
+                                      : l10n.bakiNoPhoneTooltip,
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 48,
+                                    ),
+                                    child: OutlinedButton.icon(
+                                      key: ValueKey('baki_tagada_${person.id}'),
+                                      onPressed: person.hasPhone
+                                          ? onSendReminder
+                                          : null,
+                                      style: OutlinedButton.styleFrom(
+                                        backgroundColor: AppColors.paperWhite,
+                                        foregroundColor: AppColors.ink,
+                                        disabledForegroundColor: AppColors.muted
+                                            .withValues(alpha: 0.45),
+                                        side: BorderSide(
+                                          color: person.hasPhone
+                                              ? AppColors.ink
+                                              : AppColors.border,
+                                          width: 1.2,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 8,
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.chat_bubble_outline_rounded,
+                                        size: 16,
+                                      ),
+                                      label: Text(
+                                        l10n.bakiSendReminder,
+                                        style: AppTheme.uiText(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: person.hasPhone
+                                              ? AppColors.ink
+                                              : AppColors.muted.withValues(
+                                                  alpha: 0.55,
+                                                ),
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : ConstrainedBox(
                                   constraints: const BoxConstraints(
                                     minHeight: 48,
                                   ),
                                   child: OutlinedButton.icon(
-                                    key: ValueKey('baki_tagada_${person.id}'),
-                                    onPressed: person.hasPhone
-                                        ? onSendReminder
-                                        : null,
+                                    key: ValueKey('baki_add_more_${person.id}'),
+                                    onPressed: onAddMore,
                                     style: OutlinedButton.styleFrom(
                                       backgroundColor: AppColors.paperWhite,
                                       foregroundColor: AppColors.ink,
-                                      disabledForegroundColor: AppColors.muted
-                                          .withValues(alpha: 0.45),
-                                      side: BorderSide(
-                                        color: person.hasPhone
-                                            ? AppColors.ink
-                                            : AppColors.border,
+                                      side: const BorderSide(
+                                        color: AppColors.ink,
                                         width: 1.2,
                                       ),
                                       shape: RoundedRectangleBorder(
@@ -2107,64 +2138,22 @@ class _BakiPersonCard extends ConsumerWidget {
                                         vertical: 8,
                                       ),
                                     ),
-                                    icon: const Icon(
-                                      Icons.chat_bubble_outline_rounded,
-                                      size: 16,
-                                    ),
+                                    icon: const Icon(Icons.add, size: 17),
                                     label: Text(
-                                      l10n.bakiSendReminder,
+                                      l10n.bakiAddMore,
                                       style: AppTheme.uiText(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w600,
-                                        color: person.hasPhone
-                                            ? AppColors.ink
-                                            : AppColors.muted.withValues(
-                                                alpha: 0.55,
-                                              ),
+                                        color: AppColors.ink,
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ),
-                              )
-                            : ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  minHeight: 48,
-                                ),
-                                child: OutlinedButton.icon(
-                                  key: ValueKey('baki_add_more_${person.id}'),
-                                  onPressed: onAddMore,
-                                  style: OutlinedButton.styleFrom(
-                                    backgroundColor: AppColors.paperWhite,
-                                    foregroundColor: AppColors.ink,
-                                    side: const BorderSide(
-                                      color: AppColors.ink,
-                                      width: 1.2,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 8,
-                                    ),
-                                  ),
-                                  icon: const Icon(Icons.add, size: 17),
-                                  label: Text(
-                                    l10n.bakiAddMore,
-                                    style: AppTheme.uiText(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.ink,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ),
-                      ),
-                      const SizedBox(width: 10),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
                       Expanded(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 48),

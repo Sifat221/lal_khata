@@ -1196,6 +1196,12 @@ abstract class AppLocalizations {
   /// **'এই ইমেইল অন্য লগইন পদ্ধতিতে যুক্ত আছে'**
   String get authErrorDifferentCredential;
 
+  /// No description provided for @authErrorPopupBlocked.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্রাউজার পপ-আপ ব্লক করেছে। পপ-আপ চালু করুন অথবা ইমেইল দিয়ে প্রবেশ করুন।'**
+  String get authErrorPopupBlocked;
+
   /// No description provided for @authErrorGeneric.
   ///
   /// In bn, this message translates to:

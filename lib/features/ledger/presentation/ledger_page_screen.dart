@@ -32,6 +32,7 @@ class LedgerPageScreen extends ConsumerStatefulWidget {
 class _LedgerPageScreenState extends ConsumerState<LedgerPageScreen> {
   /// `+1` when sliding forward to a later day, `-1` when sliding back to an earlier day.
   int _slideDirection = 1;
+  double _horizontalDragDx = 0;
 
   @override
   void didUpdateWidget(covariant LedgerPageScreen oldWidget) {
@@ -191,11 +192,17 @@ class _LedgerPageScreenState extends ConsumerState<LedgerPageScreen> {
             child: GestureDetector(
               key: const ValueKey('ledger_swipe_area'),
               behavior: HitTestBehavior.translucent,
+              onHorizontalDragStart: (_) => _horizontalDragDx = 0,
+              onHorizontalDragUpdate: (details) =>
+                  _horizontalDragDx += details.delta.dx,
+              onHorizontalDragCancel: () => _horizontalDragDx = 0,
               onHorizontalDragEnd: (details) {
                 final vx = details.primaryVelocity ?? 0;
-                if (vx > 280) {
+                final dx = _horizontalDragDx;
+                _horizontalDragDx = 0;
+                if (vx > 280 || dx > 90) {
                   _navigateDays(context, -1);
-                } else if (vx < -280) {
+                } else if (vx < -280 || dx < -90) {
                   _navigateDays(context, 1);
                 }
               },

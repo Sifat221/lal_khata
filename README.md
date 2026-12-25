@@ -150,6 +150,23 @@ flutter build apk --release
 
 ---
 
+## Web & Firebase Hosting
+
+Lal Khata builds as an installable PWA (path URL strategy, bundled Bangla fonts, centered 480px ledger column on desktop viewports, mouse/trackpad swipe, and physical keyboard support on the Bangla keypad) deployable to the free Firebase Hosting Spark plan:
+
+```bash
+flutter build web --release
+firebase deploy --only hosting --project YOUR_PROJECT_ID
+```
+
+**Web limitations compared to the Android app:**
+- **App Lock (`অ্যাপ লক`)** and **Daily Reminder (`রোজ মনে করিয়ে দিন`)** settings are hidden on web (`local_auth`, `flutter_local_notifications`, and Android `FLAG_SECURE` are mobile-only).
+- **Send SMS (`তাগাদা পাঠান`)** is hidden on web; paste-only **Write from SMS (`মেসেজ থেকে লিখুন`)** works normally.
+- Google Sign-In uses browser popups (`signInWithPopup` / `reauthenticateWithPopup`); if popups are blocked, use email/password sign-in.
+- Multi-tab Firestore offline persistence uses IndexedDB and falls back to online-only memory cache in private browsing.
+
+---
+
 ## Testing
 
 ```bash
@@ -157,7 +174,7 @@ flutter analyze
 flutter test
 ```
 
-- **101 passing tests** across 11 test files under `test/`, covering integer-poisha formatting, 500-sequence carry-chain property tests, cross-month & leap-year rollovers, linked Baki/ledger consistency, seal bounds, SMS parsing, layout/accessibility matrices, and the full 12-step real-app end-to-end journey test (`test/e2e_journey_test.dart`).
+- **109 passing tests** across 12 test files under `test/`, covering integer-poisha formatting, 500-sequence carry-chain property tests, cross-month & leap-year rollovers, linked Baki/ledger consistency, seal bounds, SMS parsing, web platform guards/desktop UX/deep-link refresh, layout/accessibility matrices, and the full 12-step real-app end-to-end journey test (`test/e2e_journey_test.dart`).
 - **Firestore rules testing:** `firestore.rules` can be exercised locally against the Firebase Emulator Suite (`firebase emulators:exec --only firestore --project YOUR_PROJECT_ID "<your-rules-test-command>"`). No Node test harness script is committed in the repo; a 16-case emulator rules suite covering auth isolation, field validation, linked Baki/ledger batches, and account deletion was run against `firestore.rules`.
 
 ---

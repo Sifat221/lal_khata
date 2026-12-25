@@ -606,6 +606,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই ইমেইল অন্য লগইন পদ্ধতিতে যুক্ত আছে';
 
   @override
+  String get authErrorPopupBlocked =>
+      'ব্রাউজার পপ-আপ ব্লক করেছে। পপ-আপ চালু করুন অথবা ইমেইল দিয়ে প্রবেশ করুন।';
+
+  @override
   String get authErrorGeneric => 'প্রবেশ করা যায়নি। আবার চেষ্টা করুন।';
 
   @override

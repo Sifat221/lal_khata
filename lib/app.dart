@@ -1,13 +1,36 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/routing/app_router.dart';
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_messenger.dart';
 import 'features/auth/presentation/auth_providers.dart';
 import 'features/security/app_lock.dart';
 import 'features/security/app_lock_screen.dart';
 import 'l10n/app_localizations.dart';
+
+/// Viewport width above which the ledger centres in a phone-width column
+/// surrounded by a dark maroon backdrop (desktop & wide tablet web).
+const double kWideViewportBreakpoint = 520;
+const double kWideFrameMaxWidth = 480;
+
+/// Enables mouse & trackpad drag scrolling and horizontal swipes on web/desktop.
+class _KhataScrollBehavior extends MaterialScrollBehavior {
+  const _KhataScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.invertedStylus,
+    PointerDeviceKind.unknown,
+  };
+}
 
 class LalKhataApp extends ConsumerStatefulWidget {
   const LalKhataApp({super.key, this.locale});
@@ -53,6 +76,7 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
     return MaterialApp.router(
       scaffoldMessengerKey: rootScaffoldMessengerKey,
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const _KhataScrollBehavior(),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AppTheme.build(),
       locale: activeLocale,
@@ -64,13 +88,56 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
       routerConfig: router,
       builder: (context, child) {
         final content = child ?? const SizedBox.shrink();
-        if (!isLocked) return content;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            content,
-            const Positioned.fill(child: AppLockScreen()),
-          ],
+        final framed = isLocked
+            ? Stack(
+                fit: StackFit.expand,
+                children: [
+                  content,
+                  const Positioned.fill(child: AppLockScreen()),
+                ],
+              )
+            : content;
+
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth <= kWideViewportBreakpoint) {
+              return framed;
+            }
+            return ColoredBox(
+              key: const ValueKey('desktop_frame_backdrop'),
+              color: AppColors.maroonDark,
+              child: Center(
+                child: Container(
+                  key: const ValueKey('desktop_frame_column'),
+                  width: kWideFrameMaxWidth,
+                  height: constraints.maxHeight,
+                  decoration: BoxDecoration(
+                    boxShadow: const [
+                      BoxShadow(
+                        color: AppColors.cardShadow,
+                        blurRadius: 24,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                    border: Border.symmetric(
+                      vertical: BorderSide(
+                        color: AppColors.gold.withValues(alpha: 0.28),
+                        width: 1,
+                      ),
+                    ),
+                  ),
+                  child: ClipRect(
+                    child: MediaQuery(
+                      data: MediaQuery.of(context).copyWith(
+                        size: Size(kWideFrameMaxWidth, constraints.maxHeight),
+                      ),
+                      child: framed,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
         );
       },
     );

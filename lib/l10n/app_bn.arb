@@ -325,6 +325,7 @@
   "authErrorNetwork": "ইন্টারনেট সংযোগ নেই, পরে আবার চেষ্টা করুন",
   "authErrorOperationNotAllowed": "এই লগইন পদ্ধতিটি চালু করা নেই",
   "authErrorDifferentCredential": "এই ইমেইল অন্য লগইন পদ্ধতিতে যুক্ত আছে",
+  "authErrorPopupBlocked": "ব্রাউজার পপ-আপ ব্লক করেছে। পপ-আপ চালু করুন অথবা ইমেইল দিয়ে প্রবেশ করুন।",
   "authErrorGeneric": "প্রবেশ করা যায়নি। আবার চেষ্টা করুন।",
   "loadingLabel": "লোড হচ্ছে...",
   "genericError": "কিছু একটা সমস্যা হয়েছে",

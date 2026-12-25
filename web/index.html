@@ -1,58 +1,106 @@
 <!DOCTYPE html>
-<html>
+<html lang="bn">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="লাল খাতা — প্রতিদিনের হিসাব, বাকি ও নগদ মিলানোর বাংলা খাতা অ্যাপ।">
+  <meta name="theme-color" content="#7B1E1E">
 
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
-
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
-
-  <!-- iOS meta tags & icons -->
+  <!-- PWA / iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="lal_khata">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="লাল খাতা">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>lal_khata</title>
+  <!-- Favicon & Manifest -->
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+
+  <title>লাল খাতা — আপনার হিসাব, আপনার খাতায়</title>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #5E1414;
+      overflow: hidden;
+    }
+
+    #khata-loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #7B1E1E;
+      color: #E8C873;
+      font-family: Georgia, "Noto Serif Bengali", serif;
+      z-index: 9999;
+      transition: opacity 200ms ease-out;
+    }
+
+    #khata-loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .khata-frame {
+      width: min(320px, calc(100vw - 48px));
+      padding: 40px 24px;
+      text-align: center;
+      border: 1.5px solid #E8C873;
+      box-shadow: inset 0 0 0 5px #7B1E1E, inset 0 0 0 6px rgba(232, 200, 115, 0.7);
+      background-color: #7B1E1E;
+    }
+
+    .khata-title {
+      margin: 0;
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: #E8C873;
+    }
+
+    .khata-sub {
+      margin: 10px 0 0;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: #F3DFA2;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .khata-tagline {
+      margin: 12px 0 0;
+      font-size: 15px;
+      color: #F3DFA2;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="khata-loader" role="status" aria-label="লাল খাতা লোড হচ্ছে">
+    <div class="khata-frame">
+      <h1 class="khata-title">লাল খাতা</h1>
+      <p class="khata-sub">LAL KHATA</p>
+      <p class="khata-tagline">আপনার হিসাব, আপনার খাতায়</p>
+    </div>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var loader = document.getElementById('khata-loader');
+      if (loader) {
+        loader.classList.add('hidden');
+        setTimeout(function () { loader.remove(); }, 220);
+      }
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

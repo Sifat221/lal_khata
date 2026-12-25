@@ -111,12 +111,38 @@ class AppBootstrap {
         );
       }
 
-      FirebaseFirestore.instance.settings = Settings(
-        persistenceEnabled: true,
-        cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-        sslEnabled: !flags.useEmulator,
-      );
+      if (kIsWeb) {
+        await enableWebPersistenceSafely(() {
+          // cloud_firestore_web 4.x exposes multi-tab IndexedDB persistence via
+          // enablePersistence(synchronizeTabs: true); fall back to online-only
+          // memory cache if IndexedDB is unavailable (e.g., private browsing).
+          // ignore: deprecated_member_use
+          return FirebaseFirestore.instance.enablePersistence(
+            const PersistenceSettings(synchronizeTabs: true),
+          );
+        });
+      } else {
+        FirebaseFirestore.instance.settings = Settings(
+          persistenceEnabled: true,
+          cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+          sslEnabled: !flags.useEmulator,
+        );
+      }
 
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Attempts to enable web multi-tab IndexedDB persistence and cleanly falls
+  /// back to online-only memory cache if IndexedDB is unavailable (e.g. private
+  /// browsing) without crashing startup.
+  static Future<bool> enableWebPersistenceSafely(
+    Future<void> Function() enablePersistence,
+  ) async {
+    try {
+      await enablePersistence();
       return true;
     } catch (_) {
       return false;

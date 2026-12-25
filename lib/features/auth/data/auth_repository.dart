@@ -58,10 +58,24 @@ class FirebaseAuthRepository implements AuthRepository {
     FirebaseAuth? auth,
     GoogleSignIn? googleSignIn,
   }) : _auth = auth ?? FirebaseAuth.instance,
-       _googleSignIn = googleSignIn ?? GoogleSignIn();
+       _injectedGoogleSignIn = googleSignIn;
 
   final FirebaseAuth _auth;
-  final GoogleSignIn _googleSignIn;
+  final GoogleSignIn? _injectedGoogleSignIn;
+  GoogleSignIn? _lazyGoogleSignIn;
+
+  /// Lazily initialized only on non-web platforms so `google_sign_in_web` is
+  /// never touched on web (web uses `FirebaseAuth.signInWithPopup` directly).
+  GoogleSignIn get _google =>
+      _injectedGoogleSignIn ?? (_lazyGoogleSignIn ??= GoogleSignIn());
+
+  static AuthFailure _mapFirebaseAuthException(FirebaseAuthException e) {
+    if (e.code == 'popup-closed-by-user' ||
+        e.code == 'cancelled-popup-request') {
+      return AuthFailure('cancelled', e.message);
+    }
+    return AuthFailure(e.code, e.message);
+  }
 
   AppUser? _mapUser(User? user) {
     if (user == null) return null;
@@ -141,7 +155,7 @@ class FirebaseAuthRepository implements AuthRepository {
       if (kIsWeb) {
         cred = await _auth.signInWithPopup(GoogleAuthProvider());
       } else {
-        final account = await _googleSignIn.signIn();
+        final account = await _google.signIn();
         if (account == null) {
           throw const AuthFailure('cancelled');
         }
@@ -158,7 +172,7 @@ class FirebaseAuthRepository implements AuthRepository {
       }
       return user;
     } on FirebaseAuthException catch (e) {
-      throw AuthFailure(e.code, e.message);
+      throw _mapFirebaseAuthException(e);
     }
   }
 
@@ -174,8 +188,8 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     try {
-      if (!kIsWeb && await _googleSignIn.isSignedIn()) {
-        await _googleSignIn.signOut();
+      if (!kIsWeb && await _google.isSignedIn()) {
+        await _google.signOut();
       }
     } catch (_) {
       // Ignore Google sign-out errors if not signed in via Google.
@@ -211,7 +225,7 @@ class FirebaseAuthRepository implements AuthRepository {
       if (kIsWeb) {
         await user.reauthenticateWithPopup(GoogleAuthProvider());
       } else {
-        final account = await _googleSignIn.signIn();
+        final account = await _google.signIn();
         if (account == null) {
           throw const AuthFailure('cancelled');
         }
@@ -223,7 +237,7 @@ class FirebaseAuthRepository implements AuthRepository {
         await user.reauthenticateWithCredential(oauthCred);
       }
     } on FirebaseAuthException catch (e) {
-      throw AuthFailure(e.code, e.message);
+      throw _mapFirebaseAuthException(e);
     }
   }
 
@@ -234,8 +248,8 @@ class FirebaseAuthRepository implements AuthRepository {
     try {
       await user.delete();
       try {
-        if (!kIsWeb && await _googleSignIn.isSignedIn()) {
-          await _googleSignIn.signOut();
+        if (!kIsWeb && await _google.isSignedIn()) {
+          await _google.signOut();
         }
       } catch (_) {}
     } on FirebaseAuthException catch (e) {

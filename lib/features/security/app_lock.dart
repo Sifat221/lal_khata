@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/config/platform_capabilities.dart';
 import '../auth/presentation/auth_providers.dart';
 
 /// Abstraction over `local_auth` so App Lock logic can be unit & widget tested.
@@ -20,14 +21,19 @@ abstract interface class LocalAuthGateway {
 
 class PlatformLocalAuthGateway implements LocalAuthGateway {
   PlatformLocalAuthGateway({LocalAuthentication? localAuth})
-    : _auth = localAuth ?? LocalAuthentication();
+    : _injectedAuth = localAuth;
 
-  final LocalAuthentication _auth;
+  final LocalAuthentication? _injectedAuth;
+  LocalAuthentication? _lazyAuth;
+
+  LocalAuthentication get _instance =>
+      _injectedAuth ?? (_lazyAuth ??= LocalAuthentication());
 
   @override
   Future<bool> isDeviceSupported() async {
+    if (kIsWeb) return false;
     try {
-      return await _auth.isDeviceSupported();
+      return await _instance.isDeviceSupported();
     } on PlatformException {
       return false;
     } on MissingPluginException {
@@ -39,8 +45,9 @@ class PlatformLocalAuthGateway implements LocalAuthGateway {
 
   @override
   Future<bool> authenticate({required String localizedReason}) async {
+    if (kIsWeb) return false;
     try {
-      return await _auth.authenticate(
+      return await _instance.authenticate(
         localizedReason: localizedReason,
         options: const AuthenticationOptions(
           biometricOnly: false,
@@ -141,11 +148,22 @@ class AppLockNotifier extends Notifier<AppLockState> {
 
   @override
   AppLockState build() {
+    final caps = ref.watch(platformCapabilitiesProvider);
+    if (!caps.supportsAppLock) {
+      return const AppLockState(
+        initialized: true,
+        deviceSupported: false,
+        enabled: false,
+        locked: false,
+      );
+    }
     unawaited(initialize());
     return const AppLockState();
   }
 
   Future<void> initialize() async {
+    final caps = ref.read(platformCapabilitiesProvider);
+    if (!caps.supportsAppLock) return;
     final gateway = ref.read(localAuthGatewayProvider);
     final supported = await gateway.isDeviceSupported();
     var savedEnabled = false;
@@ -165,13 +183,17 @@ class AppLockNotifier extends Notifier<AppLockState> {
       authFailed: false,
       backgroundedAt: null,
     );
-    unawaited(
-      ref.read(screenSecurityGatewayProvider).setSecureFlag(effectiveEnabled),
-    );
+    if (caps.supportsScreenSecurity) {
+      unawaited(
+        ref.read(screenSecurityGatewayProvider).setSecureFlag(effectiveEnabled),
+      );
+    }
   }
 
   /// Refreshes whether the phone currently has screen lock / biometrics enabled.
   Future<void> refreshSupport() async {
+    final caps = ref.read(platformCapabilitiesProvider);
+    if (!caps.supportsAppLock) return;
     final supported = await ref
         .read(localAuthGatewayProvider)
         .isDeviceSupported();
@@ -184,7 +206,9 @@ class AppLockNotifier extends Notifier<AppLockState> {
         authFailed: false,
         backgroundedAt: null,
       );
-      unawaited(ref.read(screenSecurityGatewayProvider).setSecureFlag(false));
+      if (caps.supportsScreenSecurity) {
+        unawaited(ref.read(screenSecurityGatewayProvider).setSecureFlag(false));
+      }
     } else {
       state = state.copyWith(deviceSupported: supported);
     }
@@ -240,6 +264,8 @@ class AppLockNotifier extends Notifier<AppLockState> {
 
   /// Clears lock state without prompting (used on account deletion).
   Future<void> disableSilently() async {
+    final caps = ref.read(platformCapabilitiesProvider);
+    if (!caps.supportsAppLock) return;
     await _persistEnabled(false);
     state = state.copyWith(
       enabled: false,
@@ -247,7 +273,9 @@ class AppLockNotifier extends Notifier<AppLockState> {
       authFailed: false,
       backgroundedAt: null,
     );
-    unawaited(ref.read(screenSecurityGatewayProvider).setSecureFlag(false));
+    if (caps.supportsScreenSecurity) {
+      unawaited(ref.read(screenSecurityGatewayProvider).setSecureFlag(false));
+    }
   }
 
   /// Called when the app moves into background (`AppLifecycleState.paused`).

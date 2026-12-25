@@ -27,6 +27,8 @@ String? localizeAuthError(AppLocalizations l10n, Object error) {
       'operation-not-allowed' => l10n.authErrorOperationNotAllowed,
       'account-exists-with-different-credential' =>
         l10n.authErrorDifferentCredential,
+      'popup-blocked' => l10n.authErrorPopupBlocked,
+      'popup-closed-by-user' || 'cancelled-popup-request' => null,
       _ => l10n.authErrorGeneric,
     };
   }
