@@ -6,6 +6,8 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="author" content="Sifat Khan">
+  <meta name="copyright" content="© 2026 Sifat Khan. All rights reserved.">
   <meta name="description" content="লাল খাতা — প্রতিদিনের হিসাব, বাকি ও নগদ মিলানোর বাংলা খাতা অ্যাপ।">
   <meta name="theme-color" content="#7B1E1E">
 
@@ -81,6 +83,20 @@
       color: #F3DFA2;
       font-family: system-ui, -apple-system, sans-serif;
     }
+
+    .khata-credit {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      margin: 0;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #F3DFA2;
+      font-family: system-ui, -apple-system, sans-serif;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -90,6 +106,7 @@
       <p class="khata-sub">LAL KHATA</p>
       <p class="khata-tagline">আপনার হিসাব, আপনার খাতায়</p>
     </div>
+    <p class="khata-credit">© ২০২৬ Sifat Khan। সর্বস্বত্ব সংরক্ষিত।</p>
   </div>
 
   <script>

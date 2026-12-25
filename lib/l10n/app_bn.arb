@@ -477,5 +477,30 @@
   "bakiTxnEditTitle": "লেনদেন সম্পাদনা",
   "bakiTxnDeleteConfirmTitle": "লেনদেনটি মুছে ফেলবেন?",
   "bakiTxnDeleteConfirmBody": "এই লেনদেনটি মুছে যাবে এবং বাকির হিসাব নতুন করে মিলবে।",
-  "bakiTxnDeleteConfirmLinkedBody": "এই লেনদেনটি এবং এর সাথে যুক্ত খাতার লেখাটিও মুছে যাবে। বাকি ও খাতার হিসাব নতুন করে মিলবে।"
+  "bakiTxnDeleteConfirmLinkedBody": "এই লেনদেনটি এবং এর সাথে যুক্ত খাতার লেখাটিও মুছে যাবে। বাকি ও খাতার হিসাব নতুন করে মিলবে।",
+  "creditCopyrightLine": "© {years} {owner}। সর্বস্বত্ব সংরক্ষিত।",
+  "@creditCopyrightLine": {
+    "placeholders": {
+      "years": {
+        "type": "String"
+      },
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "creditEngineeredPrefix": "মোবাইল সফটওয়্যার ইঞ্জিনিয়ারিংয়ের জন্য ",
+  "creditEngineeredSuffix": " দিয়ে তৈরি",
+  "creditEngineeredSemantics": "মোবাইল সফটওয়্যার ইঞ্জিনিয়ারিংয়ের জন্য ভালোবাসা দিয়ে তৈরি",
+  "aboutAppTitle": "এই অ্যাপ সম্পর্কে",
+  "aboutVersionLabel": "সংস্করণ {version}",
+  "@aboutVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutGithubLabel": "GitHub",
+  "aboutGithubOpenError": "লিংক খোলা যায়নি"
 }

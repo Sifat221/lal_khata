@@ -12,6 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/bangla_formatters.dart';
 import '../../../core/utils/date_key.dart';
 import '../../../core/widgets/app_messenger.dart';
+import '../../../core/widgets/credit_footer.dart';
 import '../../../core/widgets/segmented_toggle.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
@@ -400,6 +401,12 @@ class _CoverScreenState extends ConsumerState<CoverScreen> {
                                         ),
                                       ),
                                     ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  const CreditFooter(
+                                    key: ValueKey('cover_credit_footer'),
+                                    tone: CreditFooterTone.maroon,
+                                    showTopHairline: true,
                                   ),
                                 ],
                               ),
@@ -1023,6 +1030,54 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
                                   color: AppColors.khoroch,
                                 ),
                               ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              _SettingsPaperCard(
+                children: [
+                  InkWell(
+                    key: const ValueKey('settings_about_row'),
+                    onTap: _deletingAccount
+                        ? null
+                        : () {
+                            Navigator.of(context).pop();
+                            showAboutKhataSheet(context);
+                          },
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 50),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.info_outline,
+                              size: 20,
+                              color: AppColors.ink,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                l10n.aboutAppTitle,
+                                style: AppTheme.uiText(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                            ),
+                            const Icon(
+                              Icons.chevron_right,
+                              size: 20,
+                              color: AppColors.muted,
+                            ),
                           ],
                         ),
                       ),

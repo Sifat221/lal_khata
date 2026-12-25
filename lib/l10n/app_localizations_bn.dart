@@ -923,4 +923,34 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get bakiTxnDeleteConfirmLinkedBody =>
       'এই লেনদেনটি এবং এর সাথে যুক্ত খাতার লেখাটিও মুছে যাবে। বাকি ও খাতার হিসাব নতুন করে মিলবে।';
+
+  @override
+  String creditCopyrightLine(String years, String owner) {
+    return '© $years $owner। সর্বস্বত্ব সংরক্ষিত।';
+  }
+
+  @override
+  String get creditEngineeredPrefix =>
+      'মোবাইল সফটওয়্যার ইঞ্জিনিয়ারিংয়ের জন্য ';
+
+  @override
+  String get creditEngineeredSuffix => ' দিয়ে তৈরি';
+
+  @override
+  String get creditEngineeredSemantics =>
+      'মোবাইল সফটওয়্যার ইঞ্জিনিয়ারিংয়ের জন্য ভালোবাসা দিয়ে তৈরি';
+
+  @override
+  String get aboutAppTitle => 'এই অ্যাপ সম্পর্কে';
+
+  @override
+  String aboutVersionLabel(String version) {
+    return 'সংস্করণ $version';
+  }
+
+  @override
+  String get aboutGithubLabel => 'GitHub';
+
+  @override
+  String get aboutGithubOpenError => 'লিংক খোলা যায়নি';
 }

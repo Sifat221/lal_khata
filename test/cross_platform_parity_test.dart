@@ -684,17 +684,32 @@ void main() {
                 findsNothing,
               );
             }
+            final coverOpenBtn = find.ancestor(
+              of: find.text('আজকের পাতা খুলুন'),
+              matching: find.byType(ElevatedButton),
+            );
             await expectPrimaryButtonClearOfSystemBars(
               tester,
-              find.ancestor(
-                of: find.text('আজকের পাতা খুলুন'),
-                matching: find.byType(ElevatedButton),
-              ),
+              coverOpenBtn,
               viewport: viewport,
               label: 'Cover open today',
             );
+            final coverFooter = find.byKey(const ValueKey('cover_credit_footer'));
+            await expectPrimaryButtonClearOfSystemBars(
+              tester,
+              coverFooter,
+              viewport: viewport,
+              label: 'Cover credit footer',
+            );
+            expect(
+              tester.getRect(coverFooter).top,
+              greaterThanOrEqualTo(tester.getRect(coverOpenBtn).bottom - 0.5),
+              reason: 'Cover credit footer overlaps primary button on ${viewport.name} s$scale',
+            );
 
-            // 1b) Cover Settings sheet
+            // 1b) Cover Settings sheet -> About sheet ("এই অ্যাপ সম্পর্কে")
+            await tester.ensureVisible(find.byKey(const ValueKey('cover_name_row')));
+            await tester.pumpAndSettle();
             await tester.tap(find.byKey(const ValueKey('cover_name_row')));
             await tester.pumpAndSettle();
             expect(
@@ -708,13 +723,40 @@ void main() {
               viewport: viewport,
               label: 'Settings delete row',
             );
-            Navigator.of(
-              tester.element(find.byKey(const ValueKey('lang_bn_btn'))),
-            ).pop();
+            final aboutRow = find.byKey(const ValueKey('settings_about_row'));
+            await expectPrimaryButtonClearOfSystemBars(
+              tester,
+              aboutRow,
+              viewport: viewport,
+              label: 'Settings about row',
+            );
+            await tester.tap(aboutRow);
+            await tester.pumpAndSettle();
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: 'About sheet overflow on ${viewport.name} s$scale',
+            );
+            final aboutFooter = find.byKey(const ValueKey('about_credit_footer'));
+            final aboutGithubBtn = find.byKey(const ValueKey('about_github_btn'));
+            await expectPrimaryButtonClearOfSystemBars(
+              tester,
+              aboutGithubBtn,
+              viewport: viewport,
+              label: 'About GitHub button',
+            );
+            expect(
+              tester.getRect(aboutGithubBtn).top,
+              greaterThanOrEqualTo(tester.getRect(aboutFooter).bottom - 0.5),
+              reason: 'About GitHub button overlaps credit footer on ${viewport.name} s$scale',
+            );
+            Navigator.of(tester.element(aboutGithubBtn)).pop();
             await tester.pumpAndSettle();
 
             // 2) Today's page (inside real bottom-nav shell)
-            await tester.tap(find.text('আজকের পাতা খুলুন'));
+            await tester.ensureVisible(coverOpenBtn);
+            await tester.pumpAndSettle();
+            await tester.tap(coverOpenBtn);
             await tester.pumpAndSettle();
             expect(
               tester.takeException(),
@@ -875,6 +917,43 @@ void main() {
                 viewport: viewport,
                 label: c.name,
               );
+              if (c.name == 'AuthScreen') {
+                final authFooter = find.byKey(
+                  const ValueKey('auth_credit_footer'),
+                );
+                await expectPrimaryButtonClearOfSystemBars(
+                  tester,
+                  authFooter,
+                  viewport: viewport,
+                  label: 'Auth credit footer',
+                );
+                expect(
+                  tester.getRect(authFooter).top,
+                  greaterThanOrEqualTo(
+                    tester.getRect(c.primaryBtn).bottom - 0.5,
+                  ),
+                  reason:
+                      'Auth credit footer overlaps submit button on ${viewport.name} s$scale',
+                );
+              } else if (c.name == 'WelcomeScreen') {
+                final welcomeFooter = find.byKey(
+                  const ValueKey('welcome_credit_footer'),
+                );
+                await expectPrimaryButtonClearOfSystemBars(
+                  tester,
+                  welcomeFooter,
+                  viewport: viewport,
+                  label: 'Welcome credit footer',
+                );
+                expect(
+                  tester.getRect(welcomeFooter).top,
+                  greaterThanOrEqualTo(
+                    tester.getRect(c.primaryBtn).bottom - 0.5,
+                  ),
+                  reason:
+                      'Welcome credit footer overlaps submit button on ${viewport.name} s$scale',
+                );
+              }
             }
 
             // 7) Write SMS Paste sheet (opened from WriteEntryScreen)

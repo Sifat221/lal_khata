@@ -87,6 +87,9 @@ List<String> _findUnexpectedEnglishWords(WidgetTester tester) {
     'bkash',
     'firebase',
     'sms',
+    'sifat',
+    'khan',
+    'github',
   };
   final leaks = <String>[];
   final asciiWord = RegExp(r'[A-Za-z]{2,}');

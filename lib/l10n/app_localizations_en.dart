@@ -930,4 +930,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bakiTxnDeleteConfirmLinkedBody =>
       'This transaction and its linked ledger entry will both be removed. Your Baki and ledger totals will recalculate.';
+
+  @override
+  String creditCopyrightLine(String years, String owner) {
+    return '© $years $owner. All rights reserved.';
+  }
+
+  @override
+  String get creditEngineeredPrefix => 'Engineered with ';
+
+  @override
+  String get creditEngineeredSuffix => ' for Mobile Software Engineering';
+
+  @override
+  String get creditEngineeredSemantics =>
+      'Engineered with love for Mobile Software Engineering';
+
+  @override
+  String get aboutAppTitle => 'About this app';
+
+  @override
+  String aboutVersionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutGithubLabel => 'GitHub';
+
+  @override
+  String get aboutGithubOpenError => 'Could not open link';
 }

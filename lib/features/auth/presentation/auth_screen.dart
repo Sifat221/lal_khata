@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/credit_footer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 import 'auth_providers.dart';
@@ -376,6 +377,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               ),
                             ),
                           ),
+                          if (MediaQuery.viewInsetsOf(context).bottom == 0)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 10),
+                              child: CreditFooter(
+                                key: ValueKey('auth_credit_footer'),
+                                tone: CreditFooterTone.paper,
+                                hideWhenKeyboardOpen: true,
+                              ),
+                            ),
                         ],
                       ),
                     ),

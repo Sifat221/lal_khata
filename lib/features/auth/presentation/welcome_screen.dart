@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/bangla_formatters.dart';
+import '../../../core/widgets/credit_footer.dart';
 import '../../../core/widgets/maroon_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../ledger/domain/ledger_models.dart';
@@ -227,6 +228,15 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                           ),
                         ),
                       ),
+                      if (MediaQuery.viewInsetsOf(context).bottom == 0)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 16),
+                          child: CreditFooter(
+                            key: ValueKey('welcome_credit_footer'),
+                            tone: CreditFooterTone.paper,
+                            hideWhenKeyboardOpen: true,
+                          ),
+                        ),
                     ],
                   ),
                 ),

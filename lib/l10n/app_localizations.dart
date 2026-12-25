@@ -1783,6 +1783,54 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এই লেনদেনটি এবং এর সাথে যুক্ত খাতার লেখাটিও মুছে যাবে। বাকি ও খাতার হিসাব নতুন করে মিলবে।'**
   String get bakiTxnDeleteConfirmLinkedBody;
+
+  /// No description provided for @creditCopyrightLine.
+  ///
+  /// In bn, this message translates to:
+  /// **'© {years} {owner}। সর্বস্বত্ব সংরক্ষিত।'**
+  String creditCopyrightLine(String years, String owner);
+
+  /// No description provided for @creditEngineeredPrefix.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোবাইল সফটওয়্যার ইঞ্জিনিয়ারিংয়ের জন্য '**
+  String get creditEngineeredPrefix;
+
+  /// No description provided for @creditEngineeredSuffix.
+  ///
+  /// In bn, this message translates to:
+  /// **' দিয়ে তৈরি'**
+  String get creditEngineeredSuffix;
+
+  /// No description provided for @creditEngineeredSemantics.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোবাইল সফটওয়্যার ইঞ্জিনিয়ারিংয়ের জন্য ভালোবাসা দিয়ে তৈরি'**
+  String get creditEngineeredSemantics;
+
+  /// No description provided for @aboutAppTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই অ্যাপ সম্পর্কে'**
+  String get aboutAppTitle;
+
+  /// No description provided for @aboutVersionLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংস্করণ {version}'**
+  String aboutVersionLabel(String version);
+
+  /// No description provided for @aboutGithubLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'GitHub'**
+  String get aboutGithubLabel;
+
+  /// No description provided for @aboutGithubOpenError.
+  ///
+  /// In bn, this message translates to:
+  /// **'লিংক খোলা যায়নি'**
+  String get aboutGithubOpenError;
 }
 
 class _AppLocalizationsDelegate

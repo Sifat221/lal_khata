@@ -280,5 +280,13 @@
   "bakiTxnEditTitle": "Edit Transaction",
   "bakiTxnDeleteConfirmTitle": "Delete this transaction?",
   "bakiTxnDeleteConfirmBody": "This transaction will be removed and the balance will recalculate.",
-  "bakiTxnDeleteConfirmLinkedBody": "This transaction and its linked ledger entry will both be removed. Your Baki and ledger totals will recalculate."
+  "bakiTxnDeleteConfirmLinkedBody": "This transaction and its linked ledger entry will both be removed. Your Baki and ledger totals will recalculate.",
+  "creditCopyrightLine": "© {years} {owner}. All rights reserved.",
+  "creditEngineeredPrefix": "Engineered with ",
+  "creditEngineeredSuffix": " for Mobile Software Engineering",
+  "creditEngineeredSemantics": "Engineered with love for Mobile Software Engineering",
+  "aboutAppTitle": "About this app",
+  "aboutVersionLabel": "Version {version}",
+  "aboutGithubLabel": "GitHub",
+  "aboutGithubOpenError": "Could not open link"
 }
