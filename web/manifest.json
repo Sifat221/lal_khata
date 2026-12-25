@@ -6,7 +6,7 @@
   "background_color": "#FBF4E2",
   "theme_color": "#7B1E1E",
   "description": "লাল খাতা — প্রতিদিনের হিসাব, বাকি ও নগদ মিলানোর বাংলা খাতা অ্যাপ।",
-  "orientation": "portrait-primary",
+  "orientation": "portrait",
   "prefer_related_applications": false,
   "icons": [
     {

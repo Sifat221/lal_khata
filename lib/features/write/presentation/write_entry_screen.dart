@@ -415,12 +415,14 @@ class _WriteEntryScreenState extends ConsumerState<WriteEntryScreen> {
             ),
           ),
           Expanded(
-            child: _loadingEdit
-                ? const Center(
-                    child: CircularProgressIndicator(color: AppColors.maroon),
-                  )
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+            child: SafeArea(
+              top: false,
+              child: _loadingEdit
+                  ? const Center(
+                      child: CircularProgressIndicator(color: AppColors.maroon),
+                    )
+                  : SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -670,6 +672,7 @@ class _WriteEntryScreenState extends ConsumerState<WriteEntryScreen> {
                       ],
                     ),
                   ),
+            ),
           ),
         ],
       ),

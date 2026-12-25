@@ -21,6 +21,7 @@ import '../../features/month/presentation/month_summary_screen.dart';
 import '../../features/write/domain/write_prefill.dart';
 import '../../features/write/presentation/write_entry_screen.dart';
 import '../../l10n/app_localizations.dart';
+import '../config/platform_capabilities.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../utils/date_key.dart';
@@ -227,6 +228,7 @@ class _LedgerShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final today = ref.watch(todayDateKeyProvider);
+    final isWeb = ref.watch(platformCapabilitiesProvider).isWeb;
 
     final tabs = [
       (
@@ -259,10 +261,14 @@ class _LedgerShell extends ConsumerWidget {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        if (location.startsWith('/baki') || location.startsWith('/milan')) {
-          context.go('/page/$today');
+        final target =
+            (location.startsWith('/baki') || location.startsWith('/milan'))
+            ? '/page/$today'
+            : '/cover';
+        if (isWeb) {
+          context.replace(target);
         } else {
-          context.go('/cover');
+          context.go(target);
         }
       },
       child: Scaffold(

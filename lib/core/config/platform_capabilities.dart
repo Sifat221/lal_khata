@@ -1,9 +1,10 @@
-import 'package:flutter/foundation.dart' show immutable, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, immutable, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Describes platform-gated capabilities so web builds gracefully hide
-/// mobile-only features (App Lock, Daily Reminder, Android FLAG_SECURE,
-/// `sms:` launcher) and tests can simulate web cleanly via provider overrides.
+/// Describes platform-gated capabilities across Android, iOS, and Web so
+/// unsupported features are cleanly hidden and never crash, and tests can
+/// override [platformCapabilitiesProvider] for any target platform.
 @immutable
 class PlatformCapabilities {
   const PlatformCapabilities({
@@ -15,14 +16,29 @@ class PlatformCapabilities {
     required this.supportsPhysicalKeyboardKeypad,
   });
 
-  factory PlatformCapabilities.current() => const PlatformCapabilities(
-    isWeb: kIsWeb,
-    supportsAppLock: !kIsWeb,
-    supportsDailyReminder: !kIsWeb,
-    supportsScreenSecurity: !kIsWeb,
-    supportsSmsLauncher: !kIsWeb,
-    supportsPhysicalKeyboardKeypad: kIsWeb,
-  );
+  factory PlatformCapabilities.current() {
+    if (kIsWeb) return const PlatformCapabilities.web();
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return const PlatformCapabilities.ios();
+    }
+    return const PlatformCapabilities.android();
+  }
+
+  const PlatformCapabilities.android()
+    : isWeb = false,
+      supportsAppLock = true,
+      supportsDailyReminder = true,
+      supportsScreenSecurity = true,
+      supportsSmsLauncher = true,
+      supportsPhysicalKeyboardKeypad = false;
+
+  const PlatformCapabilities.ios()
+    : isWeb = false,
+      supportsAppLock = true,
+      supportsDailyReminder = true,
+      supportsScreenSecurity = false,
+      supportsSmsLauncher = true,
+      supportsPhysicalKeyboardKeypad = false;
 
   const PlatformCapabilities.web()
     : isWeb = true,

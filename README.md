@@ -39,6 +39,31 @@
 
 ---
 
+## Platform support
+
+Capabilities are controlled from a single source (`platformCapabilitiesProvider`). Unsupported features are hidden cleanly and never crash. iOS entries are marked `unverified` because native iOS builds and runtime checks require macOS and Xcode.
+
+| Feature | Android | iOS | Web |
+| --- | --- | --- | --- |
+| Daily page | available | unverified | available |
+| Baki\* | available | unverified | available |
+| Milan and seal | available | unverified | available |
+| Month summary | available | unverified | available |
+| Bazar list | available | unverified | available |
+| SMS paste | available | unverified | available |
+| Email sign-in | available | unverified | available |
+| Google sign-in | available | unverified | available |
+| App lock | available | unverified | not available |
+| App-switcher preview hiding | available | not available | not available |
+| Daily reminder | available | unverified | not available |
+| Account delete | available | unverified | available |
+| Offline persistence† | available | unverified | available |
+
+\* Baki's "Send SMS reminder" (`তাগাদা পাঠান`) button is hidden on Web (`sms:` links are mobile-only).  
+† Web uses IndexedDB multi-tab persistence and falls back to online-only in private browsing.
+
+---
+
 ## Tech Stack
 
 | Layer | Choice |
@@ -118,12 +143,13 @@ flutter gen-l10n
 1. Create a Firebase project in the Firebase Console.
 2. Enable **Email/Password** and **Google** under **Authentication → Sign-in method**.
 3. Create a **Cloud Firestore** database.
-4. Configure FlutterFire from the project root (generates `lib/firebase_options.dart` and `android/app/google-services.json`):
+4. Configure FlutterFire from the project root (generates `lib/firebase_options.dart`, `android/app/google-services.json`, and `ios/Runner/GoogleService-Info.plist`):
    ```bash
    flutterfire configure --project=YOUR_PROJECT_ID
    ```
-5. Register your Android debug (and release) SHA-1 / SHA-256 fingerprints in **Firebase Console → Project settings → Android app** for Google Sign-In.
-6. Deploy Firestore security rules:
+5. **Android Google Sign-In:** Register your Android debug (and release) SHA-1 / SHA-256 fingerprints in **Firebase Console → Project settings → Android app**.
+6. **iOS `GoogleService-Info.plist` (macOS):** If you did not generate it via `flutterfire configure`, download `GoogleService-Info.plist` from **Firebase Console → Project settings → iOS app**, place it at `ios/Runner/GoogleService-Info.plist` (gitignored — never commit it), and add it to the `Runner` target in Xcode (`ios/Runner.xcworkspace`) before running `pod install`. Ensure the reversed iOS OAuth client ID in `ios/Runner/Info.plist` (`CFBundleURLTypes`) matches the `REVERSED_CLIENT_ID` in your `GoogleService-Info.plist`.
+7. Deploy Firestore security rules:
    ```bash
    firebase deploy --only firestore:rules --project YOUR_PROJECT_ID
    ```
@@ -174,7 +200,7 @@ flutter analyze
 flutter test
 ```
 
-- **109 passing tests** across 12 test files under `test/`, covering integer-poisha formatting, 500-sequence carry-chain property tests, cross-month & leap-year rollovers, linked Baki/ledger consistency, seal bounds, SMS parsing, web platform guards/desktop UX/deep-link refresh, layout/accessibility matrices, and the full 12-step real-app end-to-end journey test (`test/e2e_journey_test.dart`).
+- **131 passing tests** across 13 test files under `test/`, covering integer-poisha formatting, 500-sequence carry-chain property tests, cross-month & leap-year rollovers, linked Baki/ledger consistency, seal bounds, SMS parsing, platform capabilities (Android/iOS/Web), web desktop UX/back-routing/midnight rollover, 6-viewport × 2-scale layout & safe-area parity, concurrent Android+Web data parity, and the full 12-step real-app end-to-end journey test (`test/e2e_journey_test.dart`).
 - **Firestore rules testing:** `firestore.rules` can be exercised locally against the Firebase Emulator Suite (`firebase emulators:exec --only firestore --project YOUR_PROJECT_ID "<your-rules-test-command>"`). No Node test harness script is committed in the repo; a 16-case emulator rules suite covering auth isolation, field validation, linked Baki/ledger batches, and account deletion was run against `firestore.rules`.
 
 ---

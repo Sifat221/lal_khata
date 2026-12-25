@@ -253,8 +253,10 @@ class _MonthReportBody extends StatelessWidget {
         '${BanglaFormatters.formatInt(sealSummary.sealedDaysCount, bangla: isBangla)} / '
         '${BanglaFormatters.formatInt(sealSummary.daysPassed, bangla: isBangla)}';
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+    return SafeArea(
+      top: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
       children: [
         // 1. Volume summary table: শুরুর জের, মোট জমা, মোট খরচ, শেষ জের
         LedgerTable(
@@ -669,6 +671,7 @@ class _MonthReportBody extends StatelessWidget {
           ),
         ),
       ],
+    ),
     );
   }
 }

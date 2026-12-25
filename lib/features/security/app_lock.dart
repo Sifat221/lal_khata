@@ -124,11 +124,11 @@ class MethodChannelScreenSecurityGateway implements ScreenSecurityGateway {
 
   @override
   Future<void> setSecureFlag(bool enabled) async {
-    if (kIsWeb) return;
+    if (kIsWeb || defaultTargetPlatform == TargetPlatform.iOS) return;
     try {
       await _channel.invokeMethod<void>('setSecureFlag', {'enabled': enabled});
     } on MissingPluginException {
-      // Ignore on unsupported platforms or widget tests without platform channel.
+      // Safe no-op on iOS, desktop, or tests without a native handler.
     } on PlatformException {
       // Ignore platform errors to avoid breaking lock flow.
     }
@@ -225,7 +225,8 @@ class AppLockNotifier extends Notifier<AppLockState> {
 
   /// Toggles App Lock. Turning it ON requires passing device authentication first.
   Future<bool> setEnabled(bool next, {required String reason}) async {
-    if (!state.deviceSupported) return false;
+    final caps = ref.read(platformCapabilitiesProvider);
+    if (!caps.supportsAppLock || !state.deviceSupported) return false;
     if (next == state.enabled) return true;
 
     if (next) {
@@ -247,7 +248,9 @@ class AppLockNotifier extends Notifier<AppLockState> {
         authFailed: false,
         backgroundedAt: null,
       );
-      unawaited(ref.read(screenSecurityGatewayProvider).setSecureFlag(true));
+      if (caps.supportsScreenSecurity) {
+        unawaited(ref.read(screenSecurityGatewayProvider).setSecureFlag(true));
+      }
       return true;
     }
 
@@ -258,7 +261,9 @@ class AppLockNotifier extends Notifier<AppLockState> {
       authFailed: false,
       backgroundedAt: null,
     );
-    unawaited(ref.read(screenSecurityGatewayProvider).setSecureFlag(false));
+    if (caps.supportsScreenSecurity) {
+      unawaited(ref.read(screenSecurityGatewayProvider).setSecureFlag(false));
+    }
     return true;
   }
 

@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../../firebase_options.dart';
 import '../domain/app_user.dart';
 
 /// Authentication exception with a stable Firebase error code for localized UI display.
@@ -64,10 +66,30 @@ class FirebaseAuthRepository implements AuthRepository {
   final GoogleSignIn? _injectedGoogleSignIn;
   GoogleSignIn? _lazyGoogleSignIn;
 
+  /// Resolves the explicit `clientId` passed to `GoogleSignIn` on iOS from
+  /// [DefaultFirebaseOptions], keeping Android (`google-services.json`) and web
+  /// (`signInWithPopup`) untouched.
+  static String? resolveGoogleClientId({
+    required bool isWeb,
+    required TargetPlatform platform,
+    String? iosClientId,
+  }) {
+    if (isWeb || platform != TargetPlatform.iOS) return null;
+    if (iosClientId == null || iosClientId.isEmpty) return null;
+    return iosClientId;
+  }
+
   /// Lazily initialized only on non-web platforms so `google_sign_in_web` is
   /// never touched on web (web uses `FirebaseAuth.signInWithPopup` directly).
   GoogleSignIn get _google =>
-      _injectedGoogleSignIn ?? (_lazyGoogleSignIn ??= GoogleSignIn());
+      _injectedGoogleSignIn ??
+      (_lazyGoogleSignIn ??= GoogleSignIn(
+        clientId: resolveGoogleClientId(
+          isWeb: kIsWeb,
+          platform: defaultTargetPlatform,
+          iosClientId: DefaultFirebaseOptions.currentPlatform.iosClientId,
+        ),
+      ));
 
   static AuthFailure _mapFirebaseAuthException(FirebaseAuthException e) {
     if (e.code == 'popup-closed-by-user' ||
