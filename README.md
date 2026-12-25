@@ -200,7 +200,7 @@ flutter analyze
 flutter test
 ```
 
-- **131 passing tests** across 13 test files under `test/`, covering integer-poisha formatting, 500-sequence carry-chain property tests, cross-month & leap-year rollovers, linked Baki/ledger consistency, seal bounds, SMS parsing, platform capabilities (Android/iOS/Web), web desktop UX/back-routing/midnight rollover, 6-viewport × 2-scale layout & safe-area parity, concurrent Android+Web data parity, and the full 12-step real-app end-to-end journey test (`test/e2e_journey_test.dart`).
+- **139 passing tests** across 14 test files under `test/`, covering integer-poisha formatting, 500-sequence carry-chain property tests, cross-month & leap-year rollovers, linked Baki/ledger consistency, seal bounds, SMS parsing, platform capabilities (Android/iOS/Web), web desktop UX/back-routing/midnight rollover, 6-viewport × 2-scale layout & safe-area parity, concurrent Android+Web data parity, and the full 12-step real-app end-to-end journey test (`test/e2e_journey_test.dart`).
 - **Firestore rules testing:** `firestore.rules` can be exercised locally against the Firebase Emulator Suite (`firebase emulators:exec --only firestore --project YOUR_PROJECT_ID "<your-rules-test-command>"`). No Node test harness script is committed in the repo; a 16-case emulator rules suite covering auth isolation, field validation, linked Baki/ledger batches, and account deletion was run against `firestore.rules`.
 
 ---
