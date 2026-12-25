@@ -48,6 +48,8 @@ app.*.map.json
 .widget_preview/
 
 # Secrets, Firebase config & Android signing keys
+.firebase/
+firebase-debug*.log
 **/google-services.json
 **/GoogleService-Info.plist
 android/key.properties
