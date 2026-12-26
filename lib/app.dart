@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import 'core/routing/app_router.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_messenger.dart';
+import 'core/widgets/khata_splash_screen.dart';
 import 'features/auth/presentation/auth_providers.dart';
 import 'features/security/app_lock.dart';
 import 'features/security/app_lock_screen.dart';
@@ -49,6 +51,12 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ref.read(authControllerProvider.notifier).verifySessionIfSignedIn(),
+      );
+    });
   }
 
   @override
@@ -64,12 +72,16 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
     } else if (state == AppLifecycleState.resumed) {
       ref.read(todayDateKeyProvider.notifier).refresh();
       ref.read(appLockProvider.notifier).onResumed();
+      unawaited(
+        ref.read(authControllerProvider.notifier).verifySessionIfSignedIn(),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
+    final gate = ref.watch(routerGateProvider);
     final activeLocale = widget.locale ?? ref.watch(appLocaleProvider);
     final isLocked = ref.watch(appLockProvider.select((s) => s.locked));
 
@@ -88,20 +100,30 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
       routerConfig: router,
       builder: (context, child) {
         final content = child ?? const SizedBox.shrink();
-        final framed = isLocked
-            ? Stack(
-                fit: StackFit.expand,
-                children: [
-                  content,
+        final guarded = ListenableBuilder(
+          listenable: gate,
+          builder: (context, _) {
+            final showSplash = !gate.isStartupReady;
+            if (!showSplash && !isLocked) {
+              return content;
+            }
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                content,
+                if (showSplash)
+                  const Positioned.fill(child: KhataSplashScreen())
+                else if (isLocked)
                   const Positioned.fill(child: AppLockScreen()),
-                ],
-              )
-            : content;
+              ],
+            );
+          },
+        );
 
         return LayoutBuilder(
           builder: (context, constraints) {
             if (constraints.maxWidth <= kWideViewportBreakpoint) {
-              return framed;
+              return guarded;
             }
             return ColoredBox(
               key: const ValueKey('desktop_frame_backdrop'),
@@ -131,7 +153,7 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
                       data: MediaQuery.of(context).copyWith(
                         size: Size(kWideFrameMaxWidth, constraints.maxHeight),
                       ),
-                      child: framed,
+                      child: guarded,
                     ),
                   ),
                 ),

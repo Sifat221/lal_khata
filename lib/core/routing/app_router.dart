@@ -27,20 +27,30 @@ import '../theme/app_theme.dart';
 import '../utils/date_key.dart';
 
 /// Bridges auth state and `users/{uid}` profile existence into [GoRouter]
-/// so newly signed-in users without a profile document redirect to `/welcome`.
-class _RouterGateNotifier extends ChangeNotifier {
-  _RouterGateNotifier({
+/// and [LalKhataApp]'s startup splash so:
+/// - A maroon splash stays visible until the first auth state resolves (no
+///   flash of `/sign-in`).
+/// - Existing users go straight to `/cover` (or preserved deep link) even on
+///   offline cold start, and never return to `/welcome`.
+/// - Brand-new users without `users/{uid}` redirect to `/welcome` once.
+class RouterGateNotifier extends ChangeNotifier {
+  RouterGateNotifier({
     required AuthRepository authRepo,
     required this.ledgerRepo,
+    required this.onboardedStore,
   }) : _user = authRepo.currentUser,
        _authResolved = authRepo.currentUser != null {
-    _authSub = authRepo.authStateChanges().listen(_onAuthChanged);
+    _authSub = authRepo.authStateChanges().listen(
+      _onAuthChanged,
+      onError: _onAuthError,
+    );
     if (_user != null) {
       _subscribeProfile(_user!.uid);
     }
   }
 
   final LedgerRepository ledgerRepo;
+  final OnboardedUidStore onboardedStore;
   late final StreamSubscription<AppUser?> _authSub;
   StreamSubscription<UserLedgerProfile?>? _profileSub;
 
@@ -49,11 +59,27 @@ class _RouterGateNotifier extends ChangeNotifier {
   String? _profileUid;
   bool _profileResolved = false;
   bool _hasProfile = false;
+  bool _knownOnboarded = false;
+  bool _disposed = false;
 
   AppUser? get user => _user;
   bool get authResolved => _authResolved;
   bool get profileResolved => _profileResolved;
-  bool get hasProfile => _hasProfile;
+  bool get hasProfile => _hasProfile || _knownOnboarded;
+
+  /// True once the initial auth state (and for signed-in users, either the
+  /// cached profile check or persisted onboarded flag) is ready to route.
+  bool get isStartupReady {
+    if (!_authResolved) return false;
+    if (_user == null) return true;
+    return _profileResolved || _knownOnboarded;
+  }
+
+  void _safeNotify() {
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
 
   void _onAuthChanged(AppUser? nextUser) {
     final prevUid = _user?.uid;
@@ -65,14 +91,23 @@ class _RouterGateNotifier extends ChangeNotifier {
       _profileUid = null;
       _profileResolved = false;
       _hasProfile = false;
-      notifyListeners();
+      _knownOnboarded = false;
+      _safeNotify();
       return;
     }
 
     if (prevUid != nextUser.uid || _profileSub == null) {
       _subscribeProfile(nextUser.uid);
     }
-    notifyListeners();
+    _safeNotify();
+  }
+
+  void _onAuthError(Object error, StackTrace _) {
+    // Only definitive credential errors invalidate the session; network errors
+    // or timeouts keep the current user signed in.
+    if (isDefinitiveCredentialError(error)) {
+      _onAuthChanged(null);
+    }
   }
 
   void _subscribeProfile(String uid) {
@@ -80,30 +115,74 @@ class _RouterGateNotifier extends ChangeNotifier {
     _profileUid = uid;
     _profileResolved = false;
     _hasProfile = false;
-    _profileSub = ledgerRepo.watchProfile(uid).listen((profile) {
-      if (_profileUid != uid) return;
-      final changed = !_profileResolved || _hasProfile != (profile != null);
-      _profileResolved = true;
-      _hasProfile = profile != null;
-      if (changed) {
-        notifyListeners();
-      }
-    });
+    _knownOnboarded = onboardedStore.isKnownSync(uid);
+
+    unawaited(
+      onboardedStore.isKnown(uid).then((known) {
+        if (_disposed || _profileUid != uid) return;
+        if (known && !_knownOnboarded) {
+          _knownOnboarded = true;
+          _safeNotify();
+        }
+      }),
+    );
+
+    _profileSub = ledgerRepo.watchProfile(uid).listen(
+      (profile) {
+        if (_disposed || _profileUid != uid) return;
+        final exists = profile != null;
+        if (exists) {
+          _knownOnboarded = true;
+          unawaited(onboardedStore.markOnboarded(uid));
+        }
+        final nextHasProfile = exists || _knownOnboarded;
+        final changed = !_profileResolved || _hasProfile != nextHasProfile;
+        _profileResolved = true;
+        _hasProfile = nextHasProfile;
+        if (changed) {
+          _safeNotify();
+        }
+      },
+      onError: (Object error, StackTrace _) {
+        if (_disposed || _profileUid != uid) return;
+        // Never sign out or force /welcome on transient offline/network errors.
+        if (isDefinitiveCredentialError(error)) {
+          _onAuthChanged(null);
+          return;
+        }
+        if (_knownOnboarded && !_profileResolved) {
+          _profileResolved = true;
+          _hasProfile = true;
+          _safeNotify();
+        }
+      },
+    );
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _authSub.cancel();
     _profileSub?.cancel();
     super.dispose();
   }
 }
 
-final appRouterProvider = Provider<GoRouter>((ref) {
+final routerGateProvider = Provider<RouterGateNotifier>((ref) {
   final authRepo = ref.watch(authRepositoryProvider);
   final ledgerRepo = ref.watch(ledgerRepositoryProvider);
-  final gate = _RouterGateNotifier(authRepo: authRepo, ledgerRepo: ledgerRepo);
+  final onboardedStore = ref.watch(onboardedUidStoreProvider);
+  final gate = RouterGateNotifier(
+    authRepo: authRepo,
+    ledgerRepo: ledgerRepo,
+    onboardedStore: onboardedStore,
+  );
   ref.onDispose(gate.dispose);
+  return gate;
+});
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final gate = ref.watch(routerGateProvider);
 
   final router = GoRouter(
     initialLocation: '/cover',
@@ -126,7 +205,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return onWelcome ? null : '/welcome';
       }
 
-      if (gate.profileResolved && gate.hasProfile && (onAuth || onWelcome)) {
+      if ((gate.profileResolved || gate.hasProfile) &&
+          gate.hasProfile &&
+          (onAuth || onWelcome)) {
         return '/cover';
       }
 

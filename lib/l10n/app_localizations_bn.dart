@@ -953,4 +953,8 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get aboutGithubOpenError => 'লিংক খোলা যায়নি';
+
+  @override
+  String get authSessionExpired =>
+      'আপনার সেশন শেষ হয়ে গেছে। আবার প্রবেশ করুন।';
 }

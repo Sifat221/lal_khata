@@ -137,6 +137,9 @@ class _PasswordFakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> validateSession() async {}
+
+  @override
   Future<void> deleteAccount() async {
     final active = _current;
     if (active != null) {

@@ -1831,6 +1831,12 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'লিংক খোলা যায়নি'**
   String get aboutGithubOpenError;
+
+  /// No description provided for @authSessionExpired.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার সেশন শেষ হয়ে গেছে। আবার প্রবেশ করুন।'**
+  String get authSessionExpired;
 }
 
 class _AppLocalizationsDelegate

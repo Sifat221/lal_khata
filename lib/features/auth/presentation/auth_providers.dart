@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/widgets/app_messenger.dart';
 import '../../../l10n/app_localizations_bn.dart';
@@ -11,6 +12,64 @@ import '../domain/app_user.dart';
 
 export '../../../core/utils/app_clock.dart'
     show Clock, clockProvider, resolveClockNow, todayDateKeyProvider;
+
+const String kOnboardedUidsPrefsKey = 'lal_khata_onboarded_uids';
+
+/// Persists UIDs that have already completed `/welcome` onboarding on this
+/// device so `/welcome` never reappears for an existing user across restarts
+/// or offline cache misses. Cleared only on explicit account deletion.
+class OnboardedUidStore {
+  final Set<String> _known = {};
+  bool _loaded = false;
+
+  bool isKnownSync(String uid) => _known.contains(uid);
+
+  Future<bool> isKnown(String uid) async {
+    await _ensureLoaded();
+    return _known.contains(uid);
+  }
+
+  Future<void> markOnboarded(String uid) async {
+    if (uid.isEmpty) return;
+    await _ensureLoaded();
+    if (!_known.add(uid)) return;
+    await _persist();
+  }
+
+  Future<void> forget(String uid) async {
+    if (uid.isEmpty) return;
+    await _ensureLoaded();
+    if (!_known.remove(uid)) return;
+    await _persist();
+  }
+
+  Future<void> _ensureLoaded() async {
+    if (_loaded) return;
+    _loaded = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList(kOnboardedUidsPrefsKey);
+      if (saved != null) {
+        _known.addAll(saved);
+      }
+    } catch (_) {
+      // Ignore storage failure in minimal unit tests without prefs mock.
+    }
+  }
+
+  Future<void> _persist() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(kOnboardedUidsPrefsKey, _known.toList());
+    } catch (_) {
+      // Ignore storage failure in minimal unit tests without prefs mock.
+    }
+  }
+}
+
+final onboardedUidStoreProvider = Provider<OnboardedUidStore>(
+  (ref) => OnboardedUidStore(),
+);
 
 /// True when Firebase initialized successfully (configured or emulator mode).
 final firebaseReadyProvider = Provider<bool>((ref) => false);
@@ -81,8 +140,40 @@ final currentUserProvider = Provider<AppUser?>((ref) {
 
 /// Controller for auth actions with loading/error states.
 class AuthController extends AsyncNotifier<void> {
+  bool _verifyingSession = false;
+
   @override
   FutureOr<void> build() {}
+
+  /// Verifies the active persisted session in the background (non-blocking).
+  /// Signs out ONLY on definitive credential invalidations
+  /// (`user-token-expired`, `user-disabled`, `user-not-found`). Network errors,
+  /// timeouts, and transient backend failures never sign the user out.
+  Future<void> verifySessionIfSignedIn() async {
+    if (_verifyingSession) return;
+    final repo = ref.read(authRepositoryProvider);
+    if (repo.currentUser == null) return;
+    _verifyingSession = true;
+    try {
+      await repo.validateSession();
+    } catch (error) {
+      if (isDefinitiveCredentialError(error)) {
+        try {
+          await repo.signOut();
+        } catch (_) {
+          // Best-effort local sign-out even if remote cleanup fails.
+        }
+        ref.read(sessionEpochProvider.notifier).bump();
+        final isBn = ref.read(appLocaleProvider).languageCode == 'bn';
+        final l10n = isBn ? AppLocalizationsBn() : AppLocalizationsEn();
+        showAppSnackBar(l10n.authSessionExpired);
+      }
+      // Network errors, timeouts, and other transient failures are ignored so
+      // offline or flaky connections never sign the user out.
+    } finally {
+      _verifyingSession = false;
+    }
+  }
 
   Future<bool> signInWithEmail({
     required String email,

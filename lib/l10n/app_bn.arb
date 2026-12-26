@@ -502,5 +502,6 @@
     }
   },
   "aboutGithubLabel": "GitHub",
-  "aboutGithubOpenError": "লিংক খোলা যায়নি"
+  "aboutGithubOpenError": "লিংক খোলা যায়নি",
+  "authSessionExpired": "আপনার সেশন শেষ হয়ে গেছে। আবার প্রবেশ করুন।"
 }

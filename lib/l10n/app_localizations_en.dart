@@ -959,4 +959,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutGithubOpenError => 'Could not open link';
+
+  @override
+  String get authSessionExpired =>
+      'Your session expired. Please sign in again.';
 }

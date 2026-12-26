@@ -8,6 +8,27 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../../../firebase_options.dart';
 import '../domain/app_user.dart';
 
+/// Firebase Auth error codes that definitively mean the persisted session is
+/// no longer valid (revoked token, disabled account, or deleted elsewhere).
+const Set<String> kDefinitiveCredentialErrorCodes = {
+  'user-token-expired',
+  'user-disabled',
+  'user-not-found',
+};
+
+/// Returns true ONLY for definitive credential errors that require signing the
+/// user out. Network errors, timeouts, and transient backend errors always
+/// return false so offline / flaky connections never sign the user out.
+bool isDefinitiveCredentialError(Object error) {
+  if (error is AuthFailure) {
+    return kDefinitiveCredentialErrorCodes.contains(error.code);
+  }
+  if (error is FirebaseAuthException) {
+    return kDefinitiveCredentialErrorCodes.contains(error.code);
+  }
+  return false;
+}
+
 /// Authentication exception with a stable Firebase error code for localized UI display.
 class AuthFailure implements Exception {
   const AuthFailure(this.code, [this.message]);
@@ -40,6 +61,13 @@ abstract interface class AuthRepository {
 
   Future<void> signOut();
 
+  /// Checks whether the currently signed-in session is still valid on the
+  /// server when online. Throws [AuthFailure] with a code in
+  /// [kDefinitiveCredentialErrorCodes] if the account was deleted/disabled or
+  /// the token was definitively invalidated; network/timeout failures must
+  /// never cause sign-out.
+  Future<void> validateSession();
+
   /// Re-authenticates an email/password user before destructive actions.
   Future<void> reauthenticateWithPassword(String password);
 
@@ -59,12 +87,33 @@ class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({
     FirebaseAuth? auth,
     GoogleSignIn? googleSignIn,
-  }) : _auth = auth ?? FirebaseAuth.instance,
-       _injectedGoogleSignIn = googleSignIn;
+    bool? isWebOverride,
+    this.webPersistenceSetter,
+  }) : _injectedAuth = auth,
+       _injectedGoogleSignIn = googleSignIn,
+       _isWeb = isWebOverride ?? kIsWeb;
 
-  final FirebaseAuth _auth;
+  final FirebaseAuth? _injectedAuth;
   final GoogleSignIn? _injectedGoogleSignIn;
+  final bool _isWeb;
+  final Future<void> Function(Persistence)? webPersistenceSetter;
   GoogleSignIn? _lazyGoogleSignIn;
+
+  FirebaseAuth get _auth => _injectedAuth ?? FirebaseAuth.instance;
+
+  /// Explicitly ensures `Persistence.LOCAL` on web before any sign-in (email,
+  /// sign-up, or Google popup) so the session persists across reloads and
+  /// installed-PWA launches. Safe no-op on mobile and resilient if storage is
+  /// blocked in strict private mode.
+  Future<void> ensureWebLocalPersistence() async {
+    if (!_isWeb) return;
+    try {
+      final setter = webPersistenceSetter ?? _auth.setPersistence;
+      await setter(Persistence.LOCAL);
+    } catch (_) {
+      // Fall back gracefully if browser storage restricts persistence.
+    }
+  }
 
   /// Resolves the explicit `clientId` passed to `GoogleSignIn` on iOS from
   /// [DefaultFirebaseOptions], keeping Android (`google-services.json`) and web
@@ -128,6 +177,7 @@ class FirebaseAuthRepository implements AuthRepository {
     required String password,
   }) async {
     try {
+      await ensureWebLocalPersistence();
       final cred = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
@@ -149,6 +199,7 @@ class FirebaseAuthRepository implements AuthRepository {
     required String password,
   }) async {
     try {
+      await ensureWebLocalPersistence();
       final cred = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
@@ -173,8 +224,9 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<AppUser> signInWithGoogle() async {
     try {
+      await ensureWebLocalPersistence();
       final UserCredential cred;
-      if (kIsWeb) {
+      if (_isWeb) {
         cred = await _auth.signInWithPopup(GoogleAuthProvider());
       } else {
         final account = await _google.signIn();
@@ -210,13 +262,24 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     try {
-      if (!kIsWeb && await _google.isSignedIn()) {
+      if (!_isWeb && await _google.isSignedIn()) {
         await _google.signOut();
       }
     } catch (_) {
       // Ignore Google sign-out errors if not signed in via Google.
     }
     await _auth.signOut();
+  }
+
+  @override
+  Future<void> validateSession() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    try {
+      await user.reload();
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(e.code, e.message);
+    }
   }
 
   @override
@@ -393,6 +456,9 @@ class DemoAuthRepository implements AuthRepository {
   Future<void> signOut() async {
     _setUser(null);
   }
+
+  @override
+  Future<void> validateSession() async {}
 
   @override
   Future<void> reauthenticateWithPassword(String password) async {

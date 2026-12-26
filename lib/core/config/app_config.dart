@@ -112,6 +112,9 @@ class AppBootstrap {
       }
 
       if (kIsWeb) {
+        await setWebAuthPersistenceSafely(
+          () => FirebaseAuth.instance.setPersistence(Persistence.LOCAL),
+        );
         await enableWebPersistenceSafely(() {
           // cloud_firestore_web 4.x exposes multi-tab IndexedDB persistence via
           // enablePersistence(synchronizeTabs: true); fall back to online-only
@@ -129,6 +132,20 @@ class AppBootstrap {
         );
       }
 
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Attempts to set Firebase Auth `Persistence.LOCAL` on web so sessions
+  /// survive page refreshes, browser restarts, and installed-PWA launches,
+  /// without crashing startup if browser storage is restricted.
+  static Future<bool> setWebAuthPersistenceSafely(
+    Future<void> Function() setPersistence,
+  ) async {
+    try {
+      await setPersistence();
       return true;
     } catch (_) {
       return false;

@@ -509,6 +509,7 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
     final bazarRepo = ref.read(bazarListRepositoryProvider);
     final lockNotifier = ref.read(appLockProvider.notifier);
     final reminderNotifier = ref.read(dailyReminderProvider.notifier);
+    final onboardedStore = ref.read(onboardedUidStoreProvider);
     final authController = ref.read(authControllerProvider.notifier);
     final sessionEpoch = ref.read(sessionEpochProvider.notifier);
     final router = GoRouter.of(context);
@@ -568,6 +569,7 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
       await bazarRepo.clearUserItems(user.uid);
       await lockNotifier.disableSilently();
       await reminderNotifier.disableSilently();
+      await onboardedStore.forget(user.uid);
     } catch (_) {
       showAppSnackBar(l10n.genericError);
       if (mounted) setState(() => _deletingAccount = false);

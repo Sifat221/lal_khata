@@ -288,5 +288,6 @@
   "aboutAppTitle": "About this app",
   "aboutVersionLabel": "Version {version}",
   "aboutGithubLabel": "GitHub",
-  "aboutGithubOpenError": "Could not open link"
+  "aboutGithubOpenError": "Could not open link",
+  "authSessionExpired": "Your session expired. Please sign in again."
 }

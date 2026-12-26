@@ -138,17 +138,20 @@ class FirestoreLedgerRepository implements LedgerRepository {
 
   @override
   Stream<UserLedgerProfile?> watchProfile(String uid) {
-    return _userDoc(uid).snapshots().map((snap) {
-      if (!snap.exists || snap.data() == null) {
-        _openingDateByUid.remove(uid);
-        return null;
-      }
-      final profile = UserLedgerProfile.fromFirestore(snap);
-      if (profile.openingDate.isNotEmpty) {
-        _openingDateByUid[uid] = profile.openingDate;
-      }
-      return profile;
-    });
+    return _userDoc(uid)
+        .snapshots()
+        .where((snap) => snap.exists || !snap.metadata.isFromCache)
+        .map((snap) {
+          if (!snap.exists || snap.data() == null) {
+            _openingDateByUid.remove(uid);
+            return null;
+          }
+          final profile = UserLedgerProfile.fromFirestore(snap);
+          if (profile.openingDate.isNotEmpty) {
+            _openingDateByUid[uid] = profile.openingDate;
+          }
+          return profile;
+        });
   }
 
   @override
