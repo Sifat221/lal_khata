@@ -1,6 +1,14 @@
 # Lal Khata — End-to-End Encryption (E2EE) Design Note (Schema v2)
 
-> **Status:** Design proposal — awaiting review and explicit approval ("go"). No app code, Firestore rules, or `pubspec.yaml` dependencies have been changed yet.
+> **Status:** Implemented (Schema v2, Steps 1–6 complete). Local commits only — awaiting staged rollout and deploy.
+
+## Limits
+
+End-to-end encryption in Lal Khata has clear, honest boundaries:
+- **What it protects against:** Viewing financial/personal data in the Firebase Console or via Admin SDK / project-owner access, leaked Firestore database exports/backups, and server-side tampering or record swapping (via AES-256-GCM + location-bound AAD).
+- **What it does NOT protect against:** A malicious or compromised app/web update that ships hostile client code (an attacker who controls the delivered client binary or hosted JS bundle can intercept passphrases or decrypted data at runtime).
+- **Zero-knowledge irreversibility:** If a user loses **both** their passphrase **and** their 128-bit recovery code, **nobody**—including the app author or Firebase support—can recover the encrypted khata.
+- **Metadata that stays visible:** Firebase Auth email addresses and UIDs, document counts and approximate ciphertext sizes, timestamps (`createdAt`/`updatedAt`), and top-level `date` (`YYYY-MM-DD`) / `monthKey` (`YYYY-MM`) on `entries`, `monthSummaries`, and `reconciliations`.
 
 ## Problem Statement
 
@@ -42,13 +50,14 @@ Every financial and personal field across all six user collections moves into a 
 | Collection | Encrypted inside `ct` (Zero Plaintext in Firestore) | Plaintext Top-Level Fields (v2) |
 | --- | --- | --- |
 | `users/{uid}` | `displayName`, `openingCashPaisa`, `openingBkashPaisa`, `openingCardPaisa`, `openingDate` | `v: 2`, `e2ee` key-envelope block (`kdf`, `kdfParams`, `passSalt`, `wrappedDekPass`, `recSalt`, `wrappedDekRec`, `keyVersion`), `updatedAt` |
-| `users/{uid}/entries/{entryId}` | `type` (`joma`/`khoroch`), `amountPaisa`, `description`, `category`, `source` (`cash`/`bkash`/`card`), `date`, `monthKey`, `createdAt` | `v: 2`, `ct`, `date`, `monthKey`, `createdAt` *(see below)* |
-| `users/{uid}/people/{personId}` | `name`, `phone`, `note`, `archived`, `firstTxnDate`, `lastTxnDate` *(no stored `netBalancePaisa`; see §6)* | `v: 2`, `ct`, `updatedAt` |
-| `users/{uid}/people/{personId}/txns/{txnId}` | `amountPaisa`, `deltaPaisa`, `kind`, `description`, `date`, `ledgerEntryId`, `createdAt` | `v: 2`, `ct`, `createdAt` |
-| `users/{uid}/reconciliations/{dateId}` | `source`, `bookPaisa`, `countedPaisa`, `differencePaisa`, `adjustmentPaisa`, `sealed`, `noteCounts`, `date`, `monthKey` | `v: 2`, `ct`, `date`, `monthKey`, `updatedAt` |
-| `users/{uid}/listItems/{itemId}` | `name`, `estimatePaisa`, `checked`, `createdAt` | `v: 2`, `ct`, `createdAt` |
+| `users/{uid}/entries/{entryId}` | `type` (`joma`/`khoroch`), `amountPaisa`, `description`, `category`, `source` (`cash`/`bkash`/`card`), `date`, `monthKey`, `createdAtMs` | `v: 2`, `ct`, `date`, `monthKey`, `createdAt` |
+| `users/{uid}/monthSummaries/{YYYY-MM}` | `monthKey`, per-source & per-category joma/khoroch, `netPaisa`, `entryCount`, `sealCount` *(client-computed & self-healing; Change A)* | `v: 2`, `ct`, `monthKey`, `updatedAt` |
+| `users/{uid}/people/{personId}` | `name`, `phone`, `note`, `isOngoing`, `archived` *(balances computed client-side from `txns`)* | `v: 2`, `ct`, `updatedAt` |
+| `users/{uid}/people/{personId}/txns/{txnId}` | `amountPaisa`, `deltaPaisa`, `kind`, `description`, `date`, `ledgerEntryId`, `createdAtMs` | `v: 2`, `ct`, `createdAt` |
+| `users/{uid}/reconciliations/{dateId}` | `source`, `bookPaisa`, `countedPaisa`, `differencePaisa`, `adjustmentPaisa`, `sealed`, `noteCounts`, `date`, `monthKey`, `createdAtMs` | `v: 2`, `ct`, `date`, `monthKey`, `updatedAt` |
+| `users/{uid}/listItems/{itemId}` | `name`, `estimatePaisa`, `checked`, `createdAtMs` | `v: 2`, `ct`, `createdAt` |
 
-*(Note: `monthSummaries` is retired from Firestore in v2; see §6. Plaintext `date` and `monthKey` are ALSO duplicated inside `ct` and verified against the top-level metadata on decrypt so a server cannot silently move an entry to a different day.)*
+*(Plaintext `date` and `monthKey` on `entries`, `monthSummaries`, and `reconciliations` are ALSO duplicated inside `ct` and verified against the top-level metadata on decrypt so a server cannot silently move an entry to a different day or month.)*
 
 ### Plaintext Date Key vs. Blinded Date Key
 
@@ -94,11 +103,11 @@ Every financial and personal field across all six user collections moves into a 
 
 ### Key Hierarchy
 1. **DEK (Data Encryption Key):** Random 256-bit (32-byte) symmetric key generated once on the client device (`Random.secure()`). Used with AES-256-GCM to encrypt/decrypt every document under `users/{uid}`.
-2. **Passphrase KEK (`kekPass`):** 256-bit key derived from the user's passphrase + random 128-bit (`16`-byte) `passSalt` via the KDF below. Wraps the 32-byte DEK using AES-256-GCM with AAD `lal-khata:v2:{uid}:wrap:pass` → stored as `e2ee.wrappedDekPass` in `users/{uid}`.
+2. **Passphrase KEK (`kekPass`):** 256-bit key derived from the user's passphrase + random 128-bit (`16`-byte) `passSalt` via PBKDF2-HMAC-SHA256 (`>= 600,000` iterations). Wraps the 32-byte DEK using AES-256-GCM with **KDF-hardened AAD** `lal-khata:v2:{uid}:wrap:pass:{kdf}:{iterations}:{saltBase64}` (Change B) → stored as `e2ee.wrappedDekPass` in `users/{uid}`. The client strictly rejects any stored envelope with `kdf != pbkdf2-sha256`, `iterations < 600,000`, or `salt < 16 bytes`.
 3. **Recovery Code & Recovery KEK (`kekRec`):**
-   - Generate a random **128-bit (16-byte)** secret on device, encoded as 26 Crockford Base32 characters grouped for human transcription (e.g., `K7M9-P4X2-R8V3-T6W5-N2Q9-H4J7-C8`, unambiguous alphabet omitting `I, L, O, U`).
-   - Shown **once** during setup; never stored in plaintext anywhere.
-   - Derive `kekRec` from the normalized recovery code + random 128-bit `recSalt` using the same KDF. Wrap the same 32-byte DEK with AAD `lal-khata:v2:{uid}:wrap:recovery` → stored as `e2ee.wrappedDekRec` in `users/{uid}`.
+   - Generate a random **128-bit (16-byte)** secret on device, encoded as 26 Crockford Base32 characters in 6 groups (`4-4-4-4-5-5`, unambiguous alphabet omitting `I, L, O, U`).
+   - Shown **once** during setup (with Android `FLAG_SECURE` active on the recovery screen; Change D); never stored or logged in plaintext anywhere.
+   - Derive `kekRec` from the normalized recovery code + random 128-bit `recSalt` using the same KDF. Wrap the same 32-byte DEK with KDF-hardened AAD `lal-khata:v2:{uid}:wrap:recovery:{kdf}:{iterations}:{saltBase64}` → stored as `e2ee.wrappedDekRec` in `users/{uid}`.
 4. **Changing Passphrase:** Decrypt the DEK with the current passphrase (or cached DEK after re-entry), mint a fresh 128-bit `passSalt`, derive the new `kekPass`, and re-wrap **only the 32-byte DEK** in `users/{uid}`. Existing ledger/Baki/Milan/list documents do **not** need re-encryption. (The user may also optionally rotate the recovery code in the same flow.)
 
 ### KDF Choice: PBKDF2-HMAC-SHA256 (600,000 iterations)
@@ -114,10 +123,10 @@ Every financial and personal field across all six user collections moves into a 
 ### Why a Short PIN Is Unacceptable & Minimum Passphrase Policy
 - Because `passSalt` and `wrappedDekPass` live in `users/{uid}` in Firestore, a project owner or database thief can run **offline brute-force attacks** on GPUs with zero Firebase rate limits.
 - A 4-digit PIN has only $10^4$ combinations (cracked in seconds even at 600k PBKDF2 iterations on a single GPU); a 6-digit PIN has $10^6$ combinations (cracked in minutes).
-- **Minimum Passphrase Requirement:**
-  - At least **10 characters** (Unicode Bangla or English allowed, UTF-8 NFKC-normalized before KDF).
-  - Reject all-digit strings (blocks 4–10 digit PINs), single repeated characters, and trivial sequences (`1234567890`, `abcdefghij`, user's own email/name).
-  - Recommend a 3+ word Bangla or English passphrase (e.g., `লাল-কলম-সকাল-নদী` or `tea-rickshaw-rain-dhaka`) and display a simple local strength meter (no external API).
+- **Minimum Passphrase Requirement (Decision #3):**
+  - At least **12 characters** (Unicode Bangla or English allowed, UTF-8 NFKC-normalized before KDF).
+  - Reject all-digit strings (blocks PINs), single repeated characters, personal info (name/email), and a bundled ~1,000-entry common-password blocklist.
+  - Provides a local 4-level strength meter and an optional bundled-wordlist random passphrase suggestion button.
 
 ---
 
@@ -147,26 +156,21 @@ Every financial and personal field across all six user collections moves into a 
 
 ---
 
-## 6. Server-Side Aggregates → Client-Side Computation
+## 6. Server-Side Aggregates → Encrypted Client-Computed Summaries (Change A)
 
 `FieldValue.increment` on `monthSummaries/{YYYY-MM}` and `people/{personId}.netBalancePaisa` cannot operate on AES-GCM ciphertext.
 
-### Replacement Architecture
-1. **Retire Firestore `monthSummaries` and `people.netBalancePaisa`:**
-   - Remove server-side `FieldValue.increment` writes from `addEntry`, `updateEntry`, `deleteEntry`, `addTxnToPerson`, `updateTxn`, and `deleteTxn`.
-   - Every ledger write touches only `entries/{id}` (and for linked Baki settlements, `people/{p}/txns/{t}` + `entries/{e}` in one `WriteBatch`).
-2. **Client-Side Deterministic Computation + Memoized Local Cache:**
-   - Stream `users/{uid}/entries` (backed by Firestore's unlimited on-device offline cache; subsequent launches download only changed documents) and decrypt each document through a **DEK-scoped in-memory decryption cache** keyed by `(docId, ctHash)` so unchanged documents are decrypted once per session and never re-decrypted on widget rebuilds.
-   - Derive `monthSummaries` (for carry forward, shelf months, book cash, and `খণ্ডের যোগফল`) directly via the existing pure `LedgerCalculator.rebuildMonthSummaries(decryptedEntries)`.
-   - Derive each Baki person's `netBalancePaisa`, `firstTxnDate`, and `lastTxnDate` directly via the existing pure `BakiCalculator.summarizePerson(decryptedTxns)`.
-   - **Bonus concurrency win:** Concurrent offline edits from Android + Web can no longer drift or suffer last-write-wins conflicts on aggregate documents.
-3. **Scale & Cost Check:**
-   - At 5–10 entries/day, 1 year = ~2,000–3,600 docs (~1 MB encrypted). With Firestore persistent cache, initial cold-start decryption of 3,000 small JSON blobs via native AES-256-GCM takes ~30–100 ms; incremental sync reads only modified docs.
-   - *(If an account ever exceeds ~10,000 entries, we can optionally cache encrypted yearly/monthly checkpoints locally on disk via `SharedPreferences`/SQLite without putting aggregate counters back on the server.)*
-4. **Impact on Existing Tests, Queries, and Indexes:**
-   - **Queries:** `watchMonthSummaries(uid)` becomes a derived Riverpod provider over decrypted `entries`; `watchMonthEntries(uid, monthKey)` and `watchEntriesInRange(...)` keep working unchanged (using plaintext `date`/`monthKey`). Baki watches `people` + each person's `txns` (or a single collection-group/nested listener per person).
-   - **Indexes (`firestore.indexes.json`):** The existing composite index on `entries` (`monthKey ASC, date ASC, createdAt ASC`) remains valid unchanged if `monthKey`, `date`, and `createdAt` stay as top-level fields. No new composite indexes are required!
-   - **Tests:** All pure calculator tests (`ledger_calculator_test.dart`, `money_formatter_test.dart`, `reconciliation_test.dart`, `time_rollover_test.dart`) stay **100% unchanged**. Repository tests in `firestore_repository_test.dart`, `qa_audit_test.dart`, `audit_followup_test.dart`, and `cross_platform_parity_test.dart` that assert stored `monthSummaries` documents will be updated to assert that client-computed summaries from decrypted entries equal `rebuildMonthSummaries()`.
+### Implemented Architecture (Change A)
+1. **Encrypted `monthSummaries/{YYYY-MM}` Retained (Zero `FieldValue.increment`):**
+   - Each month stores one encrypted summary document (`{ v: 2, ct, monthKey, updatedAt }`) computed strictly on the client from decrypted entries: per-source and per-category `joma`/`khoroch`, `netPaisa`, `entryCount`, and `sealCount`.
+   - Carry forward, book cash, and the Cover khata shelf read **only `monthSummaries/*` + current month's entries** — older months' entries are **never** downloaded on app start (verified by the 5,000-old-entry read-count test: **33 reads total** across 26 months and 5,005 entries).
+   - **Self-healing (debounced):** Whenever a month's entries load (`watchMonthEntries`), the repository compares the computed summary against the cached summary and rewrites `monthSummaries/{YYYY-MM}` after a short debounce if any field differs. Editing or deleting an old entry recomputes affected month(s) atomically without `FieldValue.increment`.
+2. **Client-Side Baki Balances:**
+   - `people/{personId}` stores only encrypted contact metadata (`name`, `phone`, `note`, `isOngoing`, `archived`); `netBalancePaisa`, `firstTxnDate`, and `lastTxnDate` are computed client-side from decrypted `txns`.
+3. **Impact on Rules, Queries, and Indexes:**
+   - Stage 1 transition rules live in `firestore.rules` (accepting v1 or v2 per document plus temporary `_v2Stage`).
+   - Stage 2 strict v2-only rules live in `firestore.strict.rules` wired via `firebase.strict.json` (`firebase deploy --only firestore:rules --config firebase.strict.json --project YOUR_PROJECT_ID`), enforcing `v == 2`, `hasOnly`, bounded `ct`, KDF `iterations >= 600000`, and rejecting all plaintext fields and `_v2Stage`.
+   - Migration includes a Change E **post-overwrite verification pass** (reading every overwritten target doc back, decrypting, and comparing against `_v2Stage`) **before** deleting `_v2Stage`.
 
 ---
 

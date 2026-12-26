@@ -200,8 +200,25 @@ flutter analyze
 flutter test
 ```
 
-- **139 passing tests** across 14 test files under `test/`, covering integer-poisha formatting, 500-sequence carry-chain property tests, cross-month & leap-year rollovers, linked Baki/ledger consistency, seal bounds, SMS parsing, platform capabilities (Android/iOS/Web), web desktop UX/back-routing/midnight rollover, 6-viewport × 2-scale layout & safe-area parity, concurrent Android+Web data parity, and the full 12-step real-app end-to-end journey test (`test/e2e_journey_test.dart`).
-- **Firestore rules testing:** `firestore.rules` can be exercised locally against the Firebase Emulator Suite (`firebase emulators:exec --only firestore --project YOUR_PROJECT_ID "<your-rules-test-command>"`). No Node test harness script is committed in the repo; a 16-case emulator rules suite covering auth isolation, field validation, linked Baki/ledger batches, and account deletion was run against `firestore.rules`.
+- **178 passing tests** across 18 test files under `test/`, covering AES-256-GCM / PBKDF2 known-answer vectors, KDF parameter hardening, encrypted repositories & 5,000-entry read bounds, crash-safe v1→v2 migration, the encrypted E2E privacy canary, integer-poisha formatting, 500-sequence carry-chain property tests, cross-month & leap-year rollovers, linked Baki/ledger consistency, seal bounds, SMS parsing, platform capabilities (Android/iOS/Web), web desktop UX/back-routing/midnight rollover, 6-viewport × 2-scale layout & safe-area parity, concurrent Android+Web data parity, and the full 12-step real-app end-to-end journey test (`test/e2e_journey_test.dart`).
+- **Firestore rules testing:** Both Stage 1 transition rules (`firestore.rules`) and Stage 2 strict v2-only rules (`firestore.strict.rules` via `firebase.strict.json`) are exercised against the Firebase Emulator Suite via `tool/test_firestore_rules.mjs`:
+  ```bash
+  firebase emulators:exec --only firestore --project YOUR_PROJECT_ID "node tool/test_firestore_rules.mjs --stage=1"
+  firebase emulators:exec --only firestore --config firebase.strict.json --project YOUR_PROJECT_ID "node tool/test_firestore_rules.mjs --stage=2"
+  ```
+
+---
+
+## Encryption & Limits
+
+Lal Khata uses client-side end-to-end encryption (AES-256-GCM with location-bound AAD, 256-bit DEK wrapped via PBKDF2-HMAC-SHA256 at ≥ 600,000 iterations for both user passphrase and a 128-bit recovery code). Full technical specification: [docs/ENCRYPTION_DESIGN.md](docs/ENCRYPTION_DESIGN.md).
+
+### Limits
+- **Protects against:** Reading user financial data via Firebase Console or Admin SDK access, leaked database exports/backups, and server-side tampering or record swapping.
+- **Does NOT protect against:** A malicious or compromised app or web update shipping hostile client code (which could read passphrases or decrypted data on the client at runtime).
+- **No recovery without passphrase or recovery code:** Losing **both** your passphrase and your recovery code means **nobody** (including the app developer or Firebase support) can recover your encrypted data.
+- **Metadata that stays visible:** Firebase Auth email addresses and UIDs, document counts and ciphertext sizes, timestamps (`createdAt`/`updatedAt`), and top-level `date` / `monthKey` fields used for bounded month queries.
+- **Web vs Mobile key caching:** Mobile caches the unwrapped DEK in Android Keystore / iOS Keychain when `"এই ডিভাইসে মনে রাখুন"` is enabled; Web keeps the DEK strictly in RAM for the current browser session only.
 
 ---
 

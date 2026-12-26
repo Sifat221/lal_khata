@@ -290,8 +290,9 @@ class EncryptedFirestoreBakiRepository implements BakiRepository {
         personId: personRef.id,
         txn: txn,
       );
-      batch.set(personRef, personDoc);
+      // Write txn BEFORE person so any _peopleCol snapshot sees the initial txn immediately.
       batch.set(txnRef, txnDoc);
+      batch.set(personRef, personDoc);
       _fireNonBlocking(batch.commit());
     });
   }
@@ -587,6 +588,16 @@ class EncryptedFirestoreBakiRepository implements BakiRepository {
     final batch = _firestore.batch();
     final seedTxns = DemoSeedData.initialBakiTxns();
     for (final p in DemoSeedData.initialBakiPeople()) {
+      for (final t in seedTxns[p.id] ?? const <BakiTxn>[]) {
+        final tDoc = await EncryptedDocumentCodecs.encodeBakiTxn(
+          crypto: crypto,
+          dek: dek,
+          uid: uid,
+          personId: p.id,
+          txn: t,
+        );
+        batch.set(_txnsCol(uid, p.id).doc(t.id), tDoc);
+      }
       final pDoc = await EncryptedDocumentCodecs.encodeBakiPersonMeta(
         crypto: crypto,
         dek: dek,
@@ -600,16 +611,6 @@ class EncryptedFirestoreBakiRepository implements BakiRepository {
         updatedAt: _now(),
       );
       batch.set(_peopleCol(uid).doc(p.id), pDoc);
-      for (final t in seedTxns[p.id] ?? const <BakiTxn>[]) {
-        final tDoc = await EncryptedDocumentCodecs.encodeBakiTxn(
-          crypto: crypto,
-          dek: dek,
-          uid: uid,
-          personId: p.id,
-          txn: t,
-        );
-        batch.set(_txnsCol(uid, p.id).doc(t.id), tDoc);
-      }
     }
     await batch.commit();
   }
