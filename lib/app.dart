@@ -88,7 +88,8 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
     final isLocked = ref.watch(appLockProvider.select((s) => s.locked));
     final vaultState = ref.watch(encryptionVaultProvider);
     final needsVaultGate =
-        ref.watch(e2eeEnabledProvider) && !vaultState.isUnlocked;
+        ref.watch(e2eeEnabledProvider) &&
+        (!vaultState.isUnlocked || vaultState.requiresMigration);
 
     return MaterialApp.router(
       scaffoldMessengerKey: rootScaffoldMessengerKey,

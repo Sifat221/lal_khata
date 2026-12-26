@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,8 @@ import '../../../core/widgets/maroon_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../security/app_lock.dart';
+import '../data/backup_export.dart';
+import '../data/v1_to_v2_migrator.dart';
 import 'encryption_providers.dart';
 
 String _localizeRejection(
@@ -66,6 +69,9 @@ class _EncryptionVaultGateState extends ConsumerState<EncryptionVaultGate> {
   @override
   Widget build(BuildContext context) {
     final vault = ref.watch(encryptionVaultProvider);
+    if (vault.requiresMigration) {
+      return const MigrationScreen();
+    }
     return switch (vault.status) {
       EncryptionVaultStatus.loading => const KhataSplashScreen(),
       EncryptionVaultStatus.needsSetup => const PassphraseSetupScreen(),
@@ -1608,6 +1614,257 @@ class _StrengthMeter extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Screen shown to existing v1 accounts after passphrase setup/unlock so they
+/// can export an optional plaintext JSON backup and run the crash-safe v1->v2
+/// encryption migration before opening their ledger.
+class MigrationScreen extends ConsumerStatefulWidget {
+  const MigrationScreen({super.key});
+
+  @override
+  ConsumerState<MigrationScreen> createState() => _MigrationScreenState();
+}
+
+class _MigrationScreenState extends ConsumerState<MigrationScreen> {
+  bool _running = false;
+  bool _exporting = false;
+  bool _backupTaken = false;
+  MigrationProgress? _progress;
+  String? _error;
+
+  V1ToV2Migrator? _buildMigrator() {
+    final vault = ref.read(encryptionVaultProvider);
+    final dek = vault.dek;
+    if (dek == null) return null;
+    final fs =
+        ref.read(firestoreInstanceProvider) ?? FirebaseFirestore.instance;
+    return V1ToV2Migrator(
+      firestore: fs,
+      crypto: ref.read(khataCryptoServiceProvider),
+      dek: dek,
+      clock: ref.read(clockProvider),
+    );
+  }
+
+  Future<void> _exportBackup() async {
+    final vault = ref.read(encryptionVaultProvider);
+    final uid = vault.uid ?? ref.read(currentUserProvider)?.uid;
+    final migrator = _buildMigrator();
+    if (uid == null || migrator == null || _exporting) return;
+
+    setState(() {
+      _exporting = true;
+      _error = null;
+    });
+    try {
+      final jsonText = await migrator.exportPlaintextBackupJson(uid);
+      final today = ref.read(todayDateKeyProvider);
+      await ref
+          .read(backupExporterProvider)
+          .exportJson(
+            fileName: 'lal_khata_backup_$today.json',
+            jsonContent: jsonText,
+          );
+      if (!mounted) return;
+      setState(() {
+        _exporting = false;
+        _backupTaken = true;
+      });
+      showAppSnackBar(AppLocalizations.of(context).e2eeMigrationBackupSuccess);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _exporting = false;
+        _error = AppLocalizations.of(context).genericError;
+      });
+    }
+  }
+
+  Future<void> _startMigration() async {
+    final vault = ref.read(encryptionVaultProvider);
+    final uid = vault.uid ?? ref.read(currentUserProvider)?.uid;
+    final envelope = vault.envelope;
+    final migrator = _buildMigrator();
+    if (uid == null || envelope == null || migrator == null || _running) return;
+
+    setState(() {
+      _running = true;
+      _error = null;
+    });
+    try {
+      await migrator.migrate(
+        uid: uid,
+        envelope: envelope,
+        onProgress: (p) {
+          if (mounted) {
+            setState(() => _progress = p);
+          }
+        },
+      );
+      if (!mounted) return;
+      final doneMsg = AppLocalizations.of(context).e2eeMigrationDoneMessage;
+      ref.read(encryptionVaultProvider.notifier).markMigrationComplete();
+      showAppSnackBar(doneMsg);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _running = false;
+        _error = AppLocalizations.of(context).genericError;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isBn = Localizations.localeOf(context).languageCode == 'bn';
+    final doneStr = _progress == null
+        ? ''
+        : BanglaFormatters.formatInt(_progress!.done, bangla: isBn);
+    final totalStr = _progress == null
+        ? ''
+        : BanglaFormatters.formatInt(_progress!.total, bangla: isBn);
+
+    return Scaffold(
+      backgroundColor: AppColors.paper,
+      body: Column(
+        children: [
+          MaroonHeader(
+            title: l10n.e2eeMigrationTitle,
+            subtitle: l10n.e2eeMigrationSubtitle,
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Material(
+                    color: AppColors.paperWhite,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      side: const BorderSide(color: AppColors.border),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          OutlinedButton.icon(
+                            key: const ValueKey('e2ee_migration_backup_btn'),
+                            onPressed: (_running || _exporting)
+                                ? null
+                                : _exportBackup,
+                            icon: Icon(
+                              _backupTaken
+                                  ? Icons.check_circle_outline
+                                  : Icons.download_outlined,
+                              size: 20,
+                            ),
+                            label: Text(l10n.e2eeMigrationBackupButton),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(48),
+                              foregroundColor: AppColors.ink,
+                              side: const BorderSide(color: AppColors.ink),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            l10n.e2eeMigrationBackupHint,
+                            style: AppTheme.uiText(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  if (_running && _progress != null) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: _progress!.total > 0
+                            ? (_progress!.done / _progress!.total).clamp(
+                                0.0,
+                                1.0,
+                              )
+                            : null,
+                        minHeight: 8,
+                        backgroundColor: AppColors.paperDark,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.joma,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.e2eeMigrationProgress(doneStr, totalStr),
+                      key: const ValueKey('e2ee_migration_progress_text'),
+                      textAlign: TextAlign.center,
+                      style: AppTheme.uiText(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (_error != null) ...[
+                    Text(
+                      _error!,
+                      style: AppTheme.uiText(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.khoroch,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  ElevatedButton(
+                    key: const ValueKey('e2ee_migration_start_btn'),
+                    onPressed: _running ? null : _startMigration,
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(50),
+                      backgroundColor: AppColors.maroon,
+                      foregroundColor: AppColors.goldLight,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: _running
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.goldLight,
+                            ),
+                          )
+                        : Text(
+                            l10n.e2eeMigrationStartButton,
+                            style: AppTheme.uiText(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.goldLight,
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
