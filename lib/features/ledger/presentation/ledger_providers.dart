@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/date_key.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../encryption/data/encrypted_ledger_repository.dart';
+import '../../encryption/presentation/encryption_providers.dart';
 import '../data/ledger_repository.dart';
 import '../domain/ledger_calculator.dart';
 import '../domain/ledger_models.dart';
@@ -33,8 +35,28 @@ final lastCreatedEntryIdProvider =
 
 final ledgerRepositoryProvider = Provider<LedgerRepository>((ref) {
   final ready = ref.watch(firebaseReadyProvider);
-  if (ready) {
+  final injectedFs = ref.watch(firestoreInstanceProvider);
+  final e2eeEnabled = ref.watch(e2eeEnabledProvider);
+  if (e2eeEnabled && (ready || injectedFs != null)) {
+    final dek = ref.watch(activeDekProvider);
+    if (dek == null) {
+      return const LockedLedgerRepository();
+    }
+    final repo = EncryptedFirestoreLedgerRepository(
+      firestore: injectedFs,
+      crypto: ref.watch(khataCryptoServiceProvider),
+      dek: dek,
+      envelopeGetter: () => ref.read(encryptionVaultProvider).envelope,
+      clock: ref.watch(clockProvider),
+      onWriteError: ref.watch(writeErrorHandlerProvider),
+      onDocsRead: ref.watch(ledgerReadCounterProvider),
+    );
+    ref.onDispose(repo.dispose);
+    return repo;
+  }
+  if (ready || injectedFs != null) {
     return FirestoreLedgerRepository(
+      firestore: injectedFs,
       onWriteError: ref.watch(writeErrorHandlerProvider),
     );
   }

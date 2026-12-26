@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +10,8 @@ import '../../../core/crypto/khata_crypto.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../data/dek_storage.dart';
 import '../data/e2ee_envelope_repository.dart';
+import '../data/encrypted_codecs.dart';
+import '../data/encrypted_ledger_repository.dart';
 
 /// Deterministic 256-bit test DEK used strictly by the in-memory / demo preview
 /// repositories when E2EE is not enforced (e.g., offline debug preview).
@@ -31,7 +34,19 @@ final dekStorageProvider = Provider<DekStorage>(
   (ref) => FlutterSecureDekStorage(),
 );
 
+/// Optional injected [FirebaseFirestore] instance (used in tests with
+/// `FakeFirebaseFirestore`; defaults to `FirebaseFirestore.instance` when null).
+final firestoreInstanceProvider = Provider<FirebaseFirestore?>((ref) => null);
+
+/// Optional read counter callback attached to [EncryptedFirestoreLedgerRepository]
+/// for testing document read counts.
+final ledgerReadCounterProvider = Provider<FirestoreReadCounter?>((ref) => null);
+
 final e2eeEnvelopeRepositoryProvider = Provider<E2eeEnvelopeRepository>((ref) {
+  final injectedFs = ref.watch(firestoreInstanceProvider);
+  if (injectedFs != null) {
+    return FirestoreE2eeEnvelopeRepository(firestore: injectedFs);
+  }
   if (ref.watch(firebaseReadyProvider)) {
     return FirestoreE2eeEnvelopeRepository();
   }
@@ -242,11 +257,24 @@ class EncryptionVaultController extends Notifier<EncryptionVaultState> {
       recoveryCode: recoveryCode,
     );
 
+    Map<String, dynamic>? initialV2Doc;
+    if (!state.hasLegacyV1Data) {
+      initialV2Doc = await EncryptedDocumentCodecs.encodeUserProfile(
+        crypto: crypto,
+        dek: dek,
+        uid: uid,
+        profile: null, // onboarded: false -> router redirects to /welcome
+        envelope: envelope,
+        updatedAt: ref.read(clockProvider)(),
+      );
+    }
+
     await envRepo.saveKeyEnvelope(
       uid,
       envelope,
-      preserveExistingFields: true,
+      preserveExistingFields: state.hasLegacyV1Data,
       migrationInProgress: state.hasLegacyV1Data ? true : null,
+      initialV2UserDoc: initialV2Doc,
     );
 
     if (caps.supportsSecureDekCaching) {
@@ -441,10 +469,18 @@ class EncryptionVaultController extends Notifier<EncryptionVaultState> {
 
   /// Zeroizes active DEK in memory and wipes cached DEK on explicit sign-out.
   Future<void> onSignOut() async {
+    if (!ref.read(e2eeEnabledProvider)) {
+      return;
+    }
     final uid = state.uid ?? ref.read(currentUserProvider)?.uid;
-    state.dek?.zeroize();
+    final currentDek = state.dek;
+    if (currentDek != null && !identical(currentDek, kDemoTestDek)) {
+      currentDek.zeroize();
+    }
     if (uid != null) {
-      await ref.read(dekStorageProvider).deleteDek(uid);
+      try {
+        await ref.read(dekStorageProvider).deleteDek(uid);
+      } catch (_) {}
     }
     state = const EncryptionVaultState(
       status: EncryptionVaultStatus.locked,

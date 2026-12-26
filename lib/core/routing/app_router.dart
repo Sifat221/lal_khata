@@ -49,10 +49,18 @@ class RouterGateNotifier extends ChangeNotifier {
     }
   }
 
-  final LedgerRepository ledgerRepo;
+  LedgerRepository ledgerRepo;
   final OnboardedUidStore onboardedStore;
   late final StreamSubscription<AppUser?> _authSub;
   StreamSubscription<UserLedgerProfile?>? _profileSub;
+
+  void updateLedgerRepository(LedgerRepository next) {
+    if (identical(ledgerRepo, next)) return;
+    ledgerRepo = next;
+    if (_user != null) {
+      _subscribeProfile(_user!.uid);
+    }
+  }
 
   AppUser? _user;
   bool _authResolved;
@@ -170,12 +178,15 @@ class RouterGateNotifier extends ChangeNotifier {
 
 final routerGateProvider = Provider<RouterGateNotifier>((ref) {
   final authRepo = ref.watch(authRepositoryProvider);
-  final ledgerRepo = ref.watch(ledgerRepositoryProvider);
   final onboardedStore = ref.watch(onboardedUidStoreProvider);
   final gate = RouterGateNotifier(
     authRepo: authRepo,
-    ledgerRepo: ledgerRepo,
+    ledgerRepo: ref.read(ledgerRepositoryProvider),
     onboardedStore: onboardedStore,
+  );
+  ref.listen<LedgerRepository>(
+    ledgerRepositoryProvider,
+    (_, next) => gate.updateLedgerRepository(next),
   );
   ref.onDispose(gate.dispose);
   return gate;

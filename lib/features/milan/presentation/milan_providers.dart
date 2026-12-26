@@ -3,14 +3,37 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/data/demo_seed_data.dart';
 import '../../../core/utils/date_key.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../encryption/data/encrypted_ledger_repository.dart';
+import '../../encryption/data/encrypted_milan_repository.dart';
+import '../../encryption/presentation/encryption_providers.dart';
 import '../../ledger/presentation/ledger_providers.dart';
 import '../data/milan_repository.dart';
 import '../domain/milan_models.dart';
 
 final milanRepositoryProvider = Provider<MilanRepository>((ref) {
   final ready = ref.watch(firebaseReadyProvider);
-  if (ready) {
+  final injectedFs = ref.watch(firestoreInstanceProvider);
+  final e2eeEnabled = ref.watch(e2eeEnabledProvider);
+  if (e2eeEnabled && (ready || injectedFs != null)) {
+    final dek = ref.watch(activeDekProvider);
+    if (dek == null) {
+      return const LockedMilanRepository();
+    }
+    final ledgerRepo = ref.watch(ledgerRepositoryProvider);
+    return EncryptedFirestoreMilanRepository(
+      firestore: injectedFs,
+      crypto: ref.watch(khataCryptoServiceProvider),
+      dek: dek,
+      ledgerRepository: ledgerRepo is EncryptedFirestoreLedgerRepository
+          ? ledgerRepo
+          : null,
+      clock: ref.watch(clockProvider),
+      onWriteError: ref.watch(writeErrorHandlerProvider),
+    );
+  }
+  if (ready || injectedFs != null) {
     return FirestoreMilanRepository(
+      firestore: injectedFs,
       onWriteError: ref.watch(writeErrorHandlerProvider),
     );
   }

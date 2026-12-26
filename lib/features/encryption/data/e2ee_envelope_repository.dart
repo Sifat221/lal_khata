@@ -25,11 +25,14 @@ abstract interface class E2eeEnvelopeRepository {
 
   /// Saves (or updates) `users/{uid}.e2ee` without stripping existing v1 fields
   /// when [preserveExistingFields] is true (during setup/migration).
+  /// When [initialV2UserDoc] is provided (for brand-new accounts), writes the
+  /// complete strict-v2 `users/{uid}` payload (`v`, `ct`, `e2ee`, `updatedAt`).
   Future<void> saveKeyEnvelope(
     String uid,
     E2eeKeyEnvelope envelope, {
     bool preserveExistingFields = true,
     bool? migrationInProgress,
+    Map<String, dynamic>? initialV2UserDoc,
   });
 
   /// Wipes all user data under `users/{uid}` (entries, monthSummaries, people +
@@ -80,8 +83,13 @@ class FirestoreE2eeEnvelopeRepository implements E2eeEnvelopeRepository {
     E2eeKeyEnvelope envelope, {
     bool preserveExistingFields = true,
     bool? migrationInProgress,
+    Map<String, dynamic>? initialV2UserDoc,
   }) async {
     final docRef = _fs.collection('users').doc(uid);
+    if (initialV2UserDoc != null) {
+      await docRef.set(initialV2UserDoc, SetOptions(merge: false));
+      return;
+    }
     final payload = <String, dynamic>{
       'e2ee': envelope.toMap(),
       'updatedAt': Timestamp.now(),
@@ -156,13 +164,18 @@ class InMemoryE2eeEnvelopeRepository implements E2eeEnvelopeRepository {
     E2eeKeyEnvelope envelope, {
     bool preserveExistingFields = true,
     bool? migrationInProgress,
+    Map<String, dynamic>? initialV2UserDoc,
   }) async {
     final prev = _metaByUid[uid] ?? const E2eeUserMetadata();
     _metaByUid[uid] = E2eeUserMetadata(
       envelope: envelope,
-      hasLegacyV1Data: preserveExistingFields && prev.hasLegacyV1Data,
+      hasLegacyV1Data: initialV2UserDoc != null
+          ? false
+          : (preserveExistingFields && prev.hasLegacyV1Data),
       migrationInProgress: migrationInProgress ?? prev.migrationInProgress,
-      schemaVersion: prev.schemaVersion,
+      schemaVersion: initialV2UserDoc != null
+          ? kSchemaVersionV2
+          : prev.schemaVersion,
     );
   }
 

@@ -108,9 +108,11 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
         final guarded = ListenableBuilder(
           listenable: gate,
           builder: (context, _) {
-            final showSplash = !gate.isStartupReady;
+            final waitingForAuth = !gate.authResolved;
             final showVaultGate =
-                !showSplash && gate.user != null && needsVaultGate;
+                !waitingForAuth && gate.user != null && needsVaultGate;
+            final showSplash =
+                waitingForAuth || (!showVaultGate && !gate.isStartupReady);
             if (!showSplash && !isLocked && !showVaultGate) {
               return content;
             }
@@ -120,8 +122,6 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
                 content,
                 if (showSplash)
                   const Positioned.fill(child: KhataSplashScreen())
-                else if (isLocked)
-                  const Positioned.fill(child: AppLockScreen())
                 else if (showVaultGate)
                   Positioned.fill(
                     child: Navigator(
@@ -130,7 +130,9 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
                       ],
                       onDidRemovePage: (_) {},
                     ),
-                  ),
+                  )
+                else if (isLocked)
+                  const Positioned.fill(child: AppLockScreen()),
               ],
             );
           },

@@ -1065,13 +1065,15 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
                     onTap: _deletingAccount
                         ? null
                         : () async {
+                            final vaultNotifier = ref.read(
+                              encryptionVaultProvider.notifier,
+                            );
+                            final authController = ref.read(
+                              authControllerProvider.notifier,
+                            );
                             Navigator.of(context).pop();
-                            await ref
-                                .read(encryptionVaultProvider.notifier)
-                                .onSignOut();
-                            await ref
-                                .read(authControllerProvider.notifier)
-                                .signOut();
+                            await vaultNotifier.onSignOut();
+                            await authController.signOut();
                           },
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 50),
