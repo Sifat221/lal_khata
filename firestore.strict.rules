@@ -1,0 +1,148 @@
+rules_version = '2';
+
+// STAGE 2 STRICT v2-ONLY RULES.
+// Deploy ONLY AFTER all accounts have migrated to v2 and verified ciphertext in
+// Firebase Console:
+//   firebase deploy --only firestore:rules --config firebase.strict.json --project YOUR_PROJECT_ID
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isDateKey(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isMonthKey(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}$');
+    }
+
+    function isCiphertext(value) {
+      return value is string && value.size() >= 44 && value.size() <= 8192;
+    }
+
+    function isValidE2eeMap(e2ee) {
+      return e2ee is map
+        && e2ee.keys().hasOnly([
+          'keyVersion',
+          'kdf',
+          'kdfParams',
+          'passSalt',
+          'wrappedDekPass',
+          'recSalt',
+          'wrappedDekRec'
+        ])
+        && e2ee.keys().hasAll([
+          'keyVersion',
+          'kdf',
+          'kdfParams',
+          'passSalt',
+          'wrappedDekPass',
+          'recSalt',
+          'wrappedDekRec'
+        ])
+        && e2ee.keyVersion is int && e2ee.keyVersion >= 1
+        && e2ee.kdf == 'pbkdf2-sha256'
+        && e2ee.kdfParams is map
+        && e2ee.kdfParams.keys().hasOnly(['iterations'])
+        && e2ee.kdfParams.iterations is int
+        && e2ee.kdfParams.iterations >= 600000
+        && e2ee.passSalt is string && e2ee.passSalt.size() >= 20 && e2ee.passSalt.size() <= 128
+        && e2ee.recSalt is string && e2ee.recSalt.size() >= 20 && e2ee.recSalt.size() <= 128
+        && isCiphertext(e2ee.wrappedDekPass)
+        && isCiphertext(e2ee.wrappedDekRec);
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['v', 'ct', 'e2ee', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['v', 'ct', 'e2ee', 'updatedAt'])
+        && request.resource.data.v == 2
+        && isCiphertext(request.resource.data.ct)
+        && isValidE2eeMap(request.resource.data.e2ee)
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isOwner(userId);
+
+      match /entries/{entryId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['v', 'ct', 'date', 'monthKey', 'createdAt'])
+          && request.resource.data.keys().hasAll(['v', 'ct', 'date', 'monthKey', 'createdAt'])
+          && request.resource.data.v == 2
+          && isCiphertext(request.resource.data.ct)
+          && isDateKey(request.resource.data.date)
+          && isMonthKey(request.resource.data.monthKey)
+          && request.resource.data.date.matches('^' + request.resource.data.monthKey + '-[0-9]{2}$')
+          && request.resource.data.createdAt is timestamp;
+        allow delete: if isOwner(userId);
+      }
+
+      match /monthSummaries/{monthId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && isMonthKey(monthId)
+          && request.resource.data.keys().hasOnly(['v', 'ct', 'monthKey', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['v', 'ct', 'monthKey', 'updatedAt'])
+          && request.resource.data.v == 2
+          && isCiphertext(request.resource.data.ct)
+          && request.resource.data.monthKey == monthId
+          && request.resource.data.updatedAt is timestamp;
+        allow delete: if isOwner(userId);
+      }
+
+      match /people/{personId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['v', 'ct', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['v', 'ct', 'updatedAt'])
+          && request.resource.data.v == 2
+          && isCiphertext(request.resource.data.ct)
+          && request.resource.data.updatedAt is timestamp;
+        allow delete: if isOwner(userId);
+
+        match /txns/{txnId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.keys().hasOnly(['v', 'ct', 'createdAt'])
+            && request.resource.data.keys().hasAll(['v', 'ct', 'createdAt'])
+            && request.resource.data.v == 2
+            && isCiphertext(request.resource.data.ct)
+            && request.resource.data.createdAt is timestamp;
+          allow delete: if isOwner(userId);
+        }
+      }
+
+      match /reconciliations/{dateId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && isDateKey(dateId)
+          && request.resource.data.keys().hasOnly(['v', 'ct', 'date', 'monthKey', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['v', 'ct', 'date', 'monthKey', 'updatedAt'])
+          && request.resource.data.v == 2
+          && isCiphertext(request.resource.data.ct)
+          && request.resource.data.date == dateId
+          && isMonthKey(request.resource.data.monthKey)
+          && request.resource.data.date.matches('^' + request.resource.data.monthKey + '-[0-9]{2}$')
+          && request.resource.data.updatedAt is timestamp;
+        allow delete: if isOwner(userId);
+      }
+
+      match /listItems/{itemId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['v', 'ct', 'createdAt'])
+          && request.resource.data.keys().hasAll(['v', 'ct', 'createdAt'])
+          && request.resource.data.v == 2
+          && isCiphertext(request.resource.data.ct)
+          && request.resource.data.createdAt is timestamp;
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

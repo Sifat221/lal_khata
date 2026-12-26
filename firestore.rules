@@ -1,5 +1,9 @@
 rules_version = '2';
 
+// STAGE 1 TRANSITION RULES (v1 plaintext OR v2 encrypted per document).
+// Deploy this file FIRST before rolling out the E2EE app build and migrating
+// existing accounts. Once all accounts are migrated and verified in Firebase
+// Console, cut over to firestore.strict.rules using firebase.strict.json.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner(userId) {
@@ -14,74 +18,246 @@ service cloud.firestore {
       return value is string && value.matches('^[0-9]{4}-[0-9]{2}$');
     }
 
+    function isCiphertext(value) {
+      return value is string && value.size() >= 44 && value.size() <= 8192;
+    }
+
+    function isValidE2eeMap(e2ee) {
+      return e2ee is map
+        && e2ee.keys().hasOnly([
+          'keyVersion',
+          'kdf',
+          'kdfParams',
+          'passSalt',
+          'wrappedDekPass',
+          'recSalt',
+          'wrappedDekRec'
+        ])
+        && e2ee.keys().hasAll([
+          'keyVersion',
+          'kdf',
+          'kdfParams',
+          'passSalt',
+          'wrappedDekPass',
+          'recSalt',
+          'wrappedDekRec'
+        ])
+        && e2ee.keyVersion is int && e2ee.keyVersion >= 1
+        && e2ee.kdf == 'pbkdf2-sha256'
+        && e2ee.kdfParams is map
+        && e2ee.kdfParams.keys().hasOnly(['iterations'])
+        && e2ee.kdfParams.iterations is int
+        && e2ee.kdfParams.iterations >= 600000
+        && e2ee.passSalt is string && e2ee.passSalt.size() >= 20 && e2ee.passSalt.size() <= 128
+        && e2ee.recSalt is string && e2ee.recSalt.size() >= 20 && e2ee.recSalt.size() <= 128
+        && isCiphertext(e2ee.wrappedDekPass)
+        && isCiphertext(e2ee.wrappedDekRec);
+    }
+
+    function isV2Doc(data) {
+      return 'v' in data && data.v == 2;
+    }
+
+    // ---------- Strict v2 validators ----------
+    function isValidV2User(d) {
+      return d.keys().hasOnly(['v', 'ct', 'e2ee', 'updatedAt'])
+        && d.keys().hasAll(['v', 'ct', 'e2ee', 'updatedAt'])
+        && d.v == 2
+        && isCiphertext(d.ct)
+        && isValidE2eeMap(d.e2ee)
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidV2Entry(d) {
+      return d.keys().hasOnly(['v', 'ct', 'date', 'monthKey', 'createdAt'])
+        && d.keys().hasAll(['v', 'ct', 'date', 'monthKey', 'createdAt'])
+        && d.v == 2
+        && isCiphertext(d.ct)
+        && isDateKey(d.date)
+        && isMonthKey(d.monthKey)
+        && d.date.matches('^' + d.monthKey + '-[0-9]{2}$')
+        && d.createdAt is timestamp;
+    }
+
+    function isValidV2MonthSummary(d, monthId) {
+      return isMonthKey(monthId)
+        && d.keys().hasOnly(['v', 'ct', 'monthKey', 'updatedAt'])
+        && d.keys().hasAll(['v', 'ct', 'monthKey', 'updatedAt'])
+        && d.v == 2
+        && isCiphertext(d.ct)
+        && d.monthKey == monthId
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidV2Person(d) {
+      return d.keys().hasOnly(['v', 'ct', 'updatedAt'])
+        && d.keys().hasAll(['v', 'ct', 'updatedAt'])
+        && d.v == 2
+        && isCiphertext(d.ct)
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidV2Txn(d) {
+      return d.keys().hasOnly(['v', 'ct', 'createdAt'])
+        && d.keys().hasAll(['v', 'ct', 'createdAt'])
+        && d.v == 2
+        && isCiphertext(d.ct)
+        && d.createdAt is timestamp;
+    }
+
+    function isValidV2Reconciliation(d, dateId) {
+      return isDateKey(dateId)
+        && d.keys().hasOnly(['v', 'ct', 'date', 'monthKey', 'updatedAt'])
+        && d.keys().hasAll(['v', 'ct', 'date', 'monthKey', 'updatedAt'])
+        && d.v == 2
+        && isCiphertext(d.ct)
+        && d.date == dateId
+        && isMonthKey(d.monthKey)
+        && d.date.matches('^' + d.monthKey + '-[0-9]{2}$')
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidV2ListItem(d) {
+      return d.keys().hasOnly(['v', 'ct', 'createdAt'])
+        && d.keys().hasAll(['v', 'ct', 'createdAt'])
+        && d.v == 2
+        && isCiphertext(d.ct)
+        && d.createdAt is timestamp;
+    }
+
+    // ---------- Legacy v1 validators (transition only) ----------
+    function isValidV1User(d) {
+      return !('v' in d)
+        && (!('openingCashPaisa' in d) || d.openingCashPaisa is int)
+        && (!('openingBkashPaisa' in d) || d.openingBkashPaisa is int)
+        && (!('openingCardPaisa' in d) || d.openingCardPaisa is int)
+        && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 120))
+        && (!('e2ee' in d) || isValidE2eeMap(d.e2ee))
+        && (!('migrationState' in d) || d.migrationState == 'in_progress');
+    }
+
+    function isValidV1Entry(d) {
+      return !('v' in d)
+        && d.type in ['joma', 'khoroch']
+        && d.amountPaisa is int
+        && d.amountPaisa > 0
+        && d.amountPaisa <= 100000000000
+        && d.description is string
+        && d.description.size() > 0
+        && d.description.size() <= 200
+        && d.category is string
+        && d.source in ['cash', 'bkash', 'card']
+        && isDateKey(d.date)
+        && isMonthKey(d.monthKey)
+        && d.date.matches('^' + d.monthKey + '-[0-9]{2}$');
+    }
+
+    function isValidV1MonthSummary(d, monthId) {
+      return !('v' in d)
+        && isMonthKey(monthId)
+        && d.monthKey == monthId
+        && (!('totalJomaPaisa' in d) || d.totalJomaPaisa is int)
+        && (!('totalKhorochPaisa' in d) || d.totalKhorochPaisa is int)
+        && (!('cashJomaPaisa' in d) || d.cashJomaPaisa is int)
+        && (!('cashKhorochPaisa' in d) || d.cashKhorochPaisa is int)
+        && (!('bkashJomaPaisa' in d) || d.bkashJomaPaisa is int)
+        && (!('bkashKhorochPaisa' in d) || d.bkashKhorochPaisa is int)
+        && (!('cardJomaPaisa' in d) || d.cardJomaPaisa is int)
+        && (!('cardKhorochPaisa' in d) || d.cardKhorochPaisa is int)
+        && (!('entryCount' in d) || d.entryCount is int);
+    }
+
+    function isValidV1Person(d) {
+      return !('v' in d)
+        && d.name is string
+        && d.name.size() > 0
+        && d.name.size() <= 120
+        && d.netBalancePaisa is int
+        && isDateKey(d.firstTxnDate)
+        && isDateKey(d.lastTxnDate)
+        && (!('archived' in d) || d.archived is bool);
+    }
+
+    function isValidV1Txn(d) {
+      return !('v' in d)
+        && d.amountPaisa is int
+        && d.amountPaisa > 0
+        && d.deltaPaisa is int
+        && d.deltaPaisa != 0
+        && d.kind in ['pabo', 'debo', 'received', 'paid']
+        && d.description is string
+        && d.description.size() > 0
+        && d.description.size() <= 200
+        && isDateKey(d.date);
+    }
+
+    function isValidV1Reconciliation(d, dateId) {
+      return !('v' in d)
+        && isDateKey(dateId)
+        && d.date == dateId
+        && isMonthKey(d.monthKey)
+        && d.source == 'cash'
+        && d.bookPaisa is int
+        && d.countedPaisa is int
+        && d.countedPaisa >= 0
+        && d.differencePaisa == (d.countedPaisa - d.bookPaisa)
+        && (!('adjustmentPaisa' in d) || d.adjustmentPaisa is int)
+        && d.sealed is bool
+        && d.noteCounts is map;
+    }
+
+    function isValidV1ListItem(d) {
+      return !('v' in d)
+        && d.name is string
+        && d.name.size() > 0
+        && d.name.size() <= 80
+        && (d.estimatePaisa == null
+            || (d.estimatePaisa is int
+                && d.estimatePaisa >= 0
+                && d.estimatePaisa <= 100000000000))
+        && d.checked is bool;
+    }
+
     match /users/{userId} {
       allow read: if isOwner(userId);
       allow create, update: if isOwner(userId)
-        && (!('openingCashPaisa' in request.resource.data) || request.resource.data.openingCashPaisa is int)
-        && (!('openingBkashPaisa' in request.resource.data) || request.resource.data.openingBkashPaisa is int)
-        && (!('openingCardPaisa' in request.resource.data) || request.resource.data.openingCardPaisa is int)
-        && (!('displayName' in request.resource.data) || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 120));
+        && (isV2Doc(request.resource.data)
+            ? isValidV2User(request.resource.data)
+            : isValidV1User(request.resource.data));
       allow delete: if isOwner(userId);
 
       match /entries/{entryId} {
         allow read: if isOwner(userId);
         allow create, update: if isOwner(userId)
-          && request.resource.data.type in ['joma', 'khoroch']
-          && request.resource.data.amountPaisa is int
-          && request.resource.data.amountPaisa > 0
-          && request.resource.data.amountPaisa <= 100000000000
-          && request.resource.data.description is string
-          && request.resource.data.description.size() > 0
-          && request.resource.data.description.size() <= 200
-          && request.resource.data.category is string
-          && request.resource.data.source in ['cash', 'bkash', 'card']
-          && isDateKey(request.resource.data.date)
-          && isMonthKey(request.resource.data.monthKey)
-          && request.resource.data.date.matches('^' + request.resource.data.monthKey + '-[0-9]{2}$');
+          && (isV2Doc(request.resource.data)
+              ? isValidV2Entry(request.resource.data)
+              : isValidV1Entry(request.resource.data));
         allow delete: if isOwner(userId);
       }
 
       match /monthSummaries/{monthId} {
         allow read: if isOwner(userId);
         allow create, update: if isOwner(userId)
-          && isMonthKey(monthId)
-          && request.resource.data.monthKey == monthId
-          && (!('totalJomaPaisa' in request.resource.data) || request.resource.data.totalJomaPaisa is int)
-          && (!('totalKhorochPaisa' in request.resource.data) || request.resource.data.totalKhorochPaisa is int)
-          && (!('cashJomaPaisa' in request.resource.data) || request.resource.data.cashJomaPaisa is int)
-          && (!('cashKhorochPaisa' in request.resource.data) || request.resource.data.cashKhorochPaisa is int)
-          && (!('bkashJomaPaisa' in request.resource.data) || request.resource.data.bkashJomaPaisa is int)
-          && (!('bkashKhorochPaisa' in request.resource.data) || request.resource.data.bkashKhorochPaisa is int)
-          && (!('cardJomaPaisa' in request.resource.data) || request.resource.data.cardJomaPaisa is int)
-          && (!('cardKhorochPaisa' in request.resource.data) || request.resource.data.cardKhorochPaisa is int)
-          && (!('entryCount' in request.resource.data) || request.resource.data.entryCount is int);
+          && (isV2Doc(request.resource.data)
+              ? isValidV2MonthSummary(request.resource.data, monthId)
+              : isValidV1MonthSummary(request.resource.data, monthId));
         allow delete: if isOwner(userId);
       }
 
       match /people/{personId} {
         allow read: if isOwner(userId);
         allow create, update: if isOwner(userId)
-          && request.resource.data.name is string
-          && request.resource.data.name.size() > 0
-          && request.resource.data.name.size() <= 120
-          && request.resource.data.netBalancePaisa is int
-          && isDateKey(request.resource.data.firstTxnDate)
-          && isDateKey(request.resource.data.lastTxnDate)
-          && (!('archived' in request.resource.data) || request.resource.data.archived is bool);
+          && (isV2Doc(request.resource.data)
+              ? isValidV2Person(request.resource.data)
+              : isValidV1Person(request.resource.data));
         allow delete: if isOwner(userId);
 
         match /txns/{txnId} {
           allow read: if isOwner(userId);
           allow create, update: if isOwner(userId)
-            && request.resource.data.amountPaisa is int
-            && request.resource.data.amountPaisa > 0
-            && request.resource.data.deltaPaisa is int
-            && request.resource.data.deltaPaisa != 0
-            && request.resource.data.kind in ['pabo', 'debo', 'received', 'paid']
-            && request.resource.data.description is string
-            && request.resource.data.description.size() > 0
-            && request.resource.data.description.size() <= 200
-            && isDateKey(request.resource.data.date);
+            && (isV2Doc(request.resource.data)
+                ? isValidV2Txn(request.resource.data)
+                : isValidV1Txn(request.resource.data));
           allow delete: if isOwner(userId);
         }
       }
@@ -89,31 +265,57 @@ service cloud.firestore {
       match /reconciliations/{dateId} {
         allow read: if isOwner(userId);
         allow create, update: if isOwner(userId)
-          && isDateKey(dateId)
-          && request.resource.data.date == dateId
-          && isMonthKey(request.resource.data.monthKey)
-          && request.resource.data.source == 'cash'
-          && request.resource.data.bookPaisa is int
-          && request.resource.data.countedPaisa is int
-          && request.resource.data.countedPaisa >= 0
-          && request.resource.data.differencePaisa == (request.resource.data.countedPaisa - request.resource.data.bookPaisa)
-          && (!('adjustmentPaisa' in request.resource.data) || request.resource.data.adjustmentPaisa is int)
-          && request.resource.data.sealed is bool
-          && request.resource.data.noteCounts is map;
+          && (isV2Doc(request.resource.data)
+              ? isValidV2Reconciliation(request.resource.data, dateId)
+              : isValidV1Reconciliation(request.resource.data, dateId));
         allow delete: if isOwner(userId);
       }
 
       match /listItems/{itemId} {
         allow read: if isOwner(userId);
         allow create, update: if isOwner(userId)
-          && request.resource.data.name is string
-          && request.resource.data.name.size() > 0
-          && request.resource.data.name.size() <= 80
-          && (request.resource.data.estimatePaisa == null
-              || (request.resource.data.estimatePaisa is int
-                  && request.resource.data.estimatePaisa >= 0
-                  && request.resource.data.estimatePaisa <= 100000000000))
-          && request.resource.data.checked is bool;
+          && (isV2Doc(request.resource.data)
+              ? isValidV2ListItem(request.resource.data)
+              : isValidV1ListItem(request.resource.data));
+        allow delete: if isOwner(userId);
+      }
+
+      // Temporary Stage 1 encrypted staging collection used only during
+      // crash-safe v1 -> v2 migration. Denied completely in firestore.strict.rules.
+      match /_v2Stage/{stageId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'v',
+            'targetCollection',
+            'targetParentId',
+            'targetDocId',
+            'docData',
+            'updatedAt'
+          ])
+          && request.resource.data.keys().hasAll([
+            'v',
+            'targetCollection',
+            'targetParentId',
+            'targetDocId',
+            'docData',
+            'updatedAt'
+          ])
+          && request.resource.data.v == 2
+          && request.resource.data.targetCollection in [
+            'entries',
+            'people',
+            'txns',
+            'reconciliations',
+            'listItems'
+          ]
+          && request.resource.data.targetParentId is string
+          && request.resource.data.targetDocId is string
+          && request.resource.data.targetDocId.size() > 0
+          && request.resource.data.docData is map
+          && request.resource.data.docData.v == 2
+          && isCiphertext(request.resource.data.docData.ct)
+          && request.resource.data.updatedAt is timestamp;
         allow delete: if isOwner(userId);
       }
     }
