@@ -963,4 +963,216 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authSessionExpired =>
       'Your session expired. Please sign in again.';
+
+  @override
+  String get e2eeSetupTitle => 'Set Secret Passphrase';
+
+  @override
+  String get e2eeSetupSubtitle => 'Only you can read your ledger';
+
+  @override
+  String get e2eeSetupWarning =>
+      'Warning: If you lose both your passphrase and your recovery code, nobody can recover your data—not even the app developer.';
+
+  @override
+  String get e2eePassphraseLabel =>
+      'Secret passphrase (at least 12 characters)';
+
+  @override
+  String get e2eePassphraseConfirmLabel => 'Confirm passphrase';
+
+  @override
+  String get e2eeCurrentPassphraseLabel => 'Current passphrase';
+
+  @override
+  String get e2eeNewPassphraseLabel =>
+      'New passphrase (at least 12 characters)';
+
+  @override
+  String get e2eeSuggestPassphraseButton => 'Suggest random passphrase';
+
+  @override
+  String get e2eeStrengthWeak => 'Weak';
+
+  @override
+  String get e2eeStrengthFair => 'Fair';
+
+  @override
+  String get e2eeStrengthGood => 'Good';
+
+  @override
+  String get e2eeStrengthStrong => 'Strong';
+
+  @override
+  String get e2eeErrTooShort => 'Enter a passphrase of at least 12 characters';
+
+  @override
+  String get e2eeErrAllDigits =>
+      'Digits-only PINs are not allowed — use words or letters';
+
+  @override
+  String get e2eeErrRepetitive => 'Avoid repeating the same characters';
+
+  @override
+  String get e2eeErrCommon =>
+      'This password is too common — choose a stronger phrase';
+
+  @override
+  String get e2eeErrPersonal =>
+      'Do not use your name or email as your passphrase';
+
+  @override
+  String get e2eeErrMismatch => 'Passphrases do not match';
+
+  @override
+  String get e2eeErrWrongPassphrase => 'Wrong passphrase. Please try again.';
+
+  @override
+  String get e2eeErrWrongRecovery =>
+      'Invalid recovery code. Please check and try again.';
+
+  @override
+  String get e2eeErrWeakStoredKdf =>
+      'Stored encryption parameters do not meet security minimums.';
+
+  @override
+  String get e2eeRememberDeviceTitle => 'Remember on this device';
+
+  @override
+  String get e2eeRememberDeviceHelper =>
+      'Skip entering your passphrase on every launch';
+
+  @override
+  String get e2eeContinueButton => 'Continue';
+
+  @override
+  String get e2eeRecoveryTitle => 'Save Your Recovery Code';
+
+  @override
+  String get e2eeRecoverySubtitle => 'Shown once only';
+
+  @override
+  String get e2eeRecoveryWarning =>
+      'If you forget your passphrase, this recovery code is the only way to unlock your ledger. Write it down safely. Losing both means permanent data loss.';
+
+  @override
+  String get e2eeRecoveryCopyButton => 'Copy code';
+
+  @override
+  String get e2eeRecoveryCopiedMessage => 'Recovery code copied';
+
+  @override
+  String get e2eeRecoveryConfirmPrompt =>
+      'Confirm by entering these two groups';
+
+  @override
+  String e2eeRecoveryGroupLabel(String index) {
+    return 'Group $index';
+  }
+
+  @override
+  String get e2eeRecoveryConfirmErr =>
+      'Entered groups do not match your recovery code';
+
+  @override
+  String get e2eeRecoverySavedCheckbox =>
+      'I have safely written down my recovery code';
+
+  @override
+  String get e2eeRecoveryFinishButton => 'Lock & Protect Khata';
+
+  @override
+  String get e2eeUnlockTitle => 'Unlock Your Khata';
+
+  @override
+  String get e2eeUnlockSubtitle => 'Enter your secret passphrase';
+
+  @override
+  String get e2eeUnlockButton => 'Unlock Khata';
+
+  @override
+  String get e2eeUnlockUseRecoveryLink =>
+      'Forgot passphrase? Use recovery code';
+
+  @override
+  String get e2eeUnlockResetLink => 'Lost everything? Reset and start fresh';
+
+  @override
+  String get e2eeRecoveryUnlockTitle => 'Unlock with Recovery Code';
+
+  @override
+  String get e2eeRecoveryUnlockSubtitle =>
+      'Enter your recovery code and set a new passphrase';
+
+  @override
+  String get e2eeRecoveryCodeLabel => 'Recovery code';
+
+  @override
+  String get e2eeRecoveryUnlockButton => 'Verify & Set New Passphrase';
+
+  @override
+  String get e2eeChangePassphraseTitle => 'Change Passphrase';
+
+  @override
+  String get e2eeChangePassphraseSubtitle =>
+      'Re-wraps only your key; all entries stay intact';
+
+  @override
+  String get e2eeChangePassphraseSaved => 'Passphrase updated';
+
+  @override
+  String get e2eeResetTitle1 => 'Erase all encrypted data?';
+
+  @override
+  String get e2eeResetBody1 =>
+      'Without your passphrase or recovery code, existing entries, Baki, Milan, and Bazar items cannot be recovered. Starting fresh permanently deletes all encrypted data.';
+
+  @override
+  String get e2eeResetContinueButton => 'I understand, continue';
+
+  @override
+  String get e2eeResetTitle2 => 'Final confirmation';
+
+  @override
+  String e2eeResetBody2(String keyword) {
+    return 'Type \"$keyword\" below to confirm.';
+  }
+
+  @override
+  String get e2eeResetKeyword => 'DELETE';
+
+  @override
+  String get e2eeResetConfirmButton => 'Erase permanently & start fresh';
+
+  @override
+  String get e2eeResetDoneMessage =>
+      'Encrypted data erased. You can now start fresh.';
+
+  @override
+  String get e2eeMigrationTitle => 'Encrypting Your Khata';
+
+  @override
+  String get e2eeMigrationSubtitle =>
+      'Safely moving existing records to encrypted storage';
+
+  @override
+  String get e2eeMigrationBackupButton => 'Download backup first (JSON)';
+
+  @override
+  String get e2eeMigrationBackupHint =>
+      'This backup file is unencrypted — keep it private or delete it after verifying.';
+
+  @override
+  String get e2eeMigrationBackupSuccess => 'Backup exported';
+
+  @override
+  String get e2eeMigrationStartButton => 'Start Encryption';
+
+  @override
+  String e2eeMigrationProgress(String done, String total) {
+    return '$done / $total documents encrypted';
+  }
+
+  @override
+  String get e2eeMigrationDoneMessage => 'All records encrypted safely';
 }

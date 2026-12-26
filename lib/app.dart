@@ -10,6 +10,8 @@ import 'core/theme/app_theme.dart';
 import 'core/widgets/app_messenger.dart';
 import 'core/widgets/khata_splash_screen.dart';
 import 'features/auth/presentation/auth_providers.dart';
+import 'features/encryption/presentation/encryption_providers.dart';
+import 'features/encryption/presentation/encryption_screens.dart';
 import 'features/security/app_lock.dart';
 import 'features/security/app_lock_screen.dart';
 import 'l10n/app_localizations.dart';
@@ -84,6 +86,9 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
     final gate = ref.watch(routerGateProvider);
     final activeLocale = widget.locale ?? ref.watch(appLocaleProvider);
     final isLocked = ref.watch(appLockProvider.select((s) => s.locked));
+    final vaultState = ref.watch(encryptionVaultProvider);
+    final needsVaultGate =
+        ref.watch(e2eeEnabledProvider) && !vaultState.isUnlocked;
 
     return MaterialApp.router(
       scaffoldMessengerKey: rootScaffoldMessengerKey,
@@ -104,7 +109,9 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
           listenable: gate,
           builder: (context, _) {
             final showSplash = !gate.isStartupReady;
-            if (!showSplash && !isLocked) {
+            final showVaultGate =
+                !showSplash && gate.user != null && needsVaultGate;
+            if (!showSplash && !isLocked && !showVaultGate) {
               return content;
             }
             return Stack(
@@ -114,7 +121,16 @@ class _LalKhataAppState extends ConsumerState<LalKhataApp>
                 if (showSplash)
                   const Positioned.fill(child: KhataSplashScreen())
                 else if (isLocked)
-                  const Positioned.fill(child: AppLockScreen()),
+                  const Positioned.fill(child: AppLockScreen())
+                else if (showVaultGate)
+                  Positioned.fill(
+                    child: Navigator(
+                      pages: const [
+                        MaterialPage<void>(child: EncryptionVaultGate()),
+                      ],
+                      onDidRemovePage: (_) {},
+                    ),
+                  ),
               ],
             );
           },

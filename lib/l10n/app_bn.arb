@@ -503,5 +503,91 @@
   },
   "aboutGithubLabel": "GitHub",
   "aboutGithubOpenError": "লিংক খোলা যায়নি",
-  "authSessionExpired": "আপনার সেশন শেষ হয়ে গেছে। আবার প্রবেশ করুন।"
+  "authSessionExpired": "আপনার সেশন শেষ হয়ে গেছে। আবার প্রবেশ করুন।",
+  "e2eeSetupTitle": "গোপন পাসফ্রেজ সেট করুন",
+  "e2eeSetupSubtitle": "শুধু আপনিই আপনার খাতা পড়তে পারবেন",
+  "e2eeSetupWarning": "সতর্কতা: পাসফ্রেজ এবং রিকভারি কোড—দুটোই হারিয়ে ফেললে আপনার হিসাব আর কেউ ফিরিয়ে দিতে পারবে না, এমনকি অ্যাপের নির্মাতাও নন।",
+  "e2eePassphraseLabel": "গোপন পাসফ্রেজ (কমপক্ষে ১২ অক্ষর)",
+  "e2eePassphraseConfirmLabel": "পাসফ্রেজ আবার লিখুন",
+  "e2eeCurrentPassphraseLabel": "বর্তমান পাসফ্রেজ",
+  "e2eeNewPassphraseLabel": "নতুন পাসফ্রেজ (কমপক্ষে ১২ অক্ষর)",
+  "e2eeSuggestPassphraseButton": "এলোমেলো পাসফ্রেজ তৈরি করুন",
+  "e2eeStrengthWeak": "দুর্বল",
+  "e2eeStrengthFair": "মোটামুটি",
+  "e2eeStrengthGood": "ভালো",
+  "e2eeStrengthStrong": "শক্তিশালী",
+  "e2eeErrTooShort": "কমপক্ষে ১২ অক্ষরের পাসফ্রেজ দিন",
+  "e2eeErrAllDigits": "শুধু সংখ্যা (পিন) দেওয়া যাবে না — অক্ষর বা শব্দ ব্যবহার করুন",
+  "e2eeErrRepetitive": "একই অক্ষর বারবার ব্যবহার করা যাবে না",
+  "e2eeErrCommon": "এটি খুব পরিচিত পাসওয়ার্ড — আরও ভিন্ন শব্দ বেছে নিন",
+  "e2eeErrPersonal": "আপনার নাম বা ইমেইল পাসফ্রেজ হিসেবে দেওয়া যাবে না",
+  "e2eeErrMismatch": "দুটি পাসফ্রেজ মিলছে না",
+  "e2eeErrWrongPassphrase": "পাসফ্রেজ ভুল হয়েছে। আবার চেষ্টা করুন।",
+  "e2eeErrWrongRecovery": "রিকভারি কোড সঠিক নয়। আবার যাচাই করুন।",
+  "e2eeErrWeakStoredKdf": "সার্ভারে রাখা এনক্রিপশন সেটিংস নিরাপদ নয়। অনুগ্রহ করে অ্যাপ আপডেট করুন বা যাচাই করুন।",
+  "e2eeRememberDeviceTitle": "এই ডিভাইসে মনে রাখুন",
+  "e2eeRememberDeviceHelper": "চালু থাকলে প্রতিবার পাসফ্রেজ লিখতে হবে না",
+  "e2eeContinueButton": "পরবর্তী",
+  "e2eeRecoveryTitle": "রিকভারি কোড সংরক্ষণ করুন",
+  "e2eeRecoverySubtitle": "এটি শুধু একবারই দেখানো হবে",
+  "e2eeRecoveryWarning": "পাসফ্রেজ ভুলে গেলে শুধু এই কোড দিয়েই খাতা খোলা যাবে। কাগজে লিখে বা নিরাপদ জায়গায় রাখুন। দুটোই হারালে কেউ ডেটা ফেরাতে পারবে না।",
+  "e2eeRecoveryCopyButton": "কোড কপি করুন",
+  "e2eeRecoveryCopiedMessage": "রিকভারি কোড কপি হয়েছে",
+  "e2eeRecoveryConfirmPrompt": "নিশ্চিত করতে নিচের দুটি অংশ লিখুন",
+  "e2eeRecoveryGroupLabel": "অংশ {index}",
+  "@e2eeRecoveryGroupLabel": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "e2eeRecoveryConfirmErr": "লিখে রাখা কোডের সাথে অংশ দুটি মিলছে না",
+  "e2eeRecoverySavedCheckbox": "আমি রিকভারি কোড নিরাপদে লিখে রেখেছি",
+  "e2eeRecoveryFinishButton": "খাতা তালাবদ্ধ করুন",
+  "e2eeUnlockTitle": "খাতা খুলুন",
+  "e2eeUnlockSubtitle": "আপনার গোপন পাসফ্রেজ দিন",
+  "e2eeUnlockButton": "খাতা খুলুন",
+  "e2eeUnlockUseRecoveryLink": "পাসফ্রেজ ভুলে গেছেন? রিকভারি কোড দিন",
+  "e2eeUnlockResetLink": "সব ভুলে গেছি, নতুন খাতা শুরু করুন",
+  "e2eeRecoveryUnlockTitle": "রিকভারি কোড দিয়ে খুলুন",
+  "e2eeRecoveryUnlockSubtitle": "রিকভারি কোড দিন এবং নতুন পাসফ্রেজ সেট করুন",
+  "e2eeRecoveryCodeLabel": "রিকভারি কোড",
+  "e2eeRecoveryUnlockButton": "যাচাই করে নতুন পাসফ্রেজ দিন",
+  "e2eeChangePassphraseTitle": "পাসফ্রেজ বদলান",
+  "e2eeChangePassphraseSubtitle": "শুধু তালার চাবি বদলাবে, সব লেখা ঠিক থাকবে",
+  "e2eeChangePassphraseSaved": "পাসফ্রেজ বদলানো হয়েছে",
+  "e2eeResetTitle1": "সব এনক্রিপ্টেড লেখা মুছে ফেলবেন?",
+  "e2eeResetBody1": "পাসফ্রেজ ও রিকভারি কোড ছাড়া পুরনো কোনো হিসাব, বাকি বা বাজারের ফর্দ উদ্ধার করা সম্ভব নয়। নতুন করে শুরু করলে আগের সব লেখা চিরতরে মুছে যাবে।",
+  "e2eeResetContinueButton": "বুঝেছি, এগিয়ে যান",
+  "e2eeResetTitle2": "চূড়ান্ত নিশ্চিতকরণ",
+  "e2eeResetBody2": "এগিয়ে যেতে নিচের ঘরে \"{keyword}\" লিখুন।",
+  "@e2eeResetBody2": {
+    "placeholders": {
+      "keyword": {
+        "type": "String"
+      }
+    }
+  },
+  "e2eeResetKeyword": "মুছে ফেলুন",
+  "e2eeResetConfirmButton": "চিরতরে মুছে নতুন শুরু করুন",
+  "e2eeResetDoneMessage": "আগের এনক্রিপ্টেড ডেটা মুছে নতুন খাতা শুরু হয়েছে",
+  "e2eeMigrationTitle": "খাতা এনক্রিপ্ট হচ্ছে",
+  "e2eeMigrationSubtitle": "পুরনো লেখা নিরাপদভাবে নতুন তালায় সরানো হচ্ছে",
+  "e2eeMigrationBackupButton": "আগে ব্যাকআপ ডাউনলোড করুন (JSON)",
+  "e2eeMigrationBackupHint": "ব্যাকআপ ফাইলটি এনক্রিপ্টেড নয় — নিরাপদ স্থানে রাখুন বা কাজ শেষে মুছে দিন।",
+  "e2eeMigrationBackupSuccess": "ব্যাকআপ তৈরি হয়েছে",
+  "e2eeMigrationStartButton": "এনক্রিপশন শুরু করুন",
+  "e2eeMigrationProgress": "{done} / {total} নথি নিরাপদ হয়েছে",
+  "@e2eeMigrationProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "e2eeMigrationDoneMessage": "সব হিসাব নিরাপদভাবে এনক্রিপ্ট হয়েছে"
 }

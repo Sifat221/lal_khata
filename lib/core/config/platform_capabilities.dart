@@ -14,6 +14,7 @@ class PlatformCapabilities {
     required this.supportsScreenSecurity,
     required this.supportsSmsLauncher,
     required this.supportsPhysicalKeyboardKeypad,
+    required this.supportsSecureDekCaching,
   });
 
   factory PlatformCapabilities.current() {
@@ -30,7 +31,8 @@ class PlatformCapabilities {
       supportsDailyReminder = true,
       supportsScreenSecurity = true,
       supportsSmsLauncher = true,
-      supportsPhysicalKeyboardKeypad = false;
+      supportsPhysicalKeyboardKeypad = false,
+      supportsSecureDekCaching = true;
 
   const PlatformCapabilities.ios()
     : isWeb = false,
@@ -38,7 +40,8 @@ class PlatformCapabilities {
       supportsDailyReminder = true,
       supportsScreenSecurity = false,
       supportsSmsLauncher = true,
-      supportsPhysicalKeyboardKeypad = false;
+      supportsPhysicalKeyboardKeypad = false,
+      supportsSecureDekCaching = true;
 
   const PlatformCapabilities.web()
     : isWeb = true,
@@ -46,7 +49,8 @@ class PlatformCapabilities {
       supportsDailyReminder = false,
       supportsScreenSecurity = false,
       supportsSmsLauncher = false,
-      supportsPhysicalKeyboardKeypad = true;
+      supportsPhysicalKeyboardKeypad = true,
+      supportsSecureDekCaching = false;
 
   const PlatformCapabilities.mobile()
     : isWeb = false,
@@ -54,7 +58,8 @@ class PlatformCapabilities {
       supportsDailyReminder = true,
       supportsScreenSecurity = true,
       supportsSmsLauncher = true,
-      supportsPhysicalKeyboardKeypad = false;
+      supportsPhysicalKeyboardKeypad = false,
+      supportsSecureDekCaching = true;
 
   final bool isWeb;
   final bool supportsAppLock;
@@ -62,6 +67,7 @@ class PlatformCapabilities {
   final bool supportsScreenSecurity;
   final bool supportsSmsLauncher;
   final bool supportsPhysicalKeyboardKeypad;
+  final bool supportsSecureDekCaching;
 }
 
 final platformCapabilitiesProvider = Provider<PlatformCapabilities>(

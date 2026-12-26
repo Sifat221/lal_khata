@@ -957,4 +957,210 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get authSessionExpired =>
       'আপনার সেশন শেষ হয়ে গেছে। আবার প্রবেশ করুন।';
+
+  @override
+  String get e2eeSetupTitle => 'গোপন পাসফ্রেজ সেট করুন';
+
+  @override
+  String get e2eeSetupSubtitle => 'শুধু আপনিই আপনার খাতা পড়তে পারবেন';
+
+  @override
+  String get e2eeSetupWarning =>
+      'সতর্কতা: পাসফ্রেজ এবং রিকভারি কোড—দুটোই হারিয়ে ফেললে আপনার হিসাব আর কেউ ফিরিয়ে দিতে পারবে না, এমনকি অ্যাপের নির্মাতাও নন।';
+
+  @override
+  String get e2eePassphraseLabel => 'গোপন পাসফ্রেজ (কমপক্ষে ১২ অক্ষর)';
+
+  @override
+  String get e2eePassphraseConfirmLabel => 'পাসফ্রেজ আবার লিখুন';
+
+  @override
+  String get e2eeCurrentPassphraseLabel => 'বর্তমান পাসফ্রেজ';
+
+  @override
+  String get e2eeNewPassphraseLabel => 'নতুন পাসফ্রেজ (কমপক্ষে ১২ অক্ষর)';
+
+  @override
+  String get e2eeSuggestPassphraseButton => 'এলোমেলো পাসফ্রেজ তৈরি করুন';
+
+  @override
+  String get e2eeStrengthWeak => 'দুর্বল';
+
+  @override
+  String get e2eeStrengthFair => 'মোটামুটি';
+
+  @override
+  String get e2eeStrengthGood => 'ভালো';
+
+  @override
+  String get e2eeStrengthStrong => 'শক্তিশালী';
+
+  @override
+  String get e2eeErrTooShort => 'কমপক্ষে ১২ অক্ষরের পাসফ্রেজ দিন';
+
+  @override
+  String get e2eeErrAllDigits =>
+      'শুধু সংখ্যা (পিন) দেওয়া যাবে না — অক্ষর বা শব্দ ব্যবহার করুন';
+
+  @override
+  String get e2eeErrRepetitive => 'একই অক্ষর বারবার ব্যবহার করা যাবে না';
+
+  @override
+  String get e2eeErrCommon =>
+      'এটি খুব পরিচিত পাসওয়ার্ড — আরও ভিন্ন শব্দ বেছে নিন';
+
+  @override
+  String get e2eeErrPersonal =>
+      'আপনার নাম বা ইমেইল পাসফ্রেজ হিসেবে দেওয়া যাবে না';
+
+  @override
+  String get e2eeErrMismatch => 'দুটি পাসফ্রেজ মিলছে না';
+
+  @override
+  String get e2eeErrWrongPassphrase => 'পাসফ্রেজ ভুল হয়েছে। আবার চেষ্টা করুন।';
+
+  @override
+  String get e2eeErrWrongRecovery => 'রিকভারি কোড সঠিক নয়। আবার যাচাই করুন।';
+
+  @override
+  String get e2eeErrWeakStoredKdf =>
+      'সার্ভারে রাখা এনক্রিপশন সেটিংস নিরাপদ নয়। অনুগ্রহ করে অ্যাপ আপডেট করুন বা যাচাই করুন।';
+
+  @override
+  String get e2eeRememberDeviceTitle => 'এই ডিভাইসে মনে রাখুন';
+
+  @override
+  String get e2eeRememberDeviceHelper =>
+      'চালু থাকলে প্রতিবার পাসফ্রেজ লিখতে হবে না';
+
+  @override
+  String get e2eeContinueButton => 'পরবর্তী';
+
+  @override
+  String get e2eeRecoveryTitle => 'রিকভারি কোড সংরক্ষণ করুন';
+
+  @override
+  String get e2eeRecoverySubtitle => 'এটি শুধু একবারই দেখানো হবে';
+
+  @override
+  String get e2eeRecoveryWarning =>
+      'পাসফ্রেজ ভুলে গেলে শুধু এই কোড দিয়েই খাতা খোলা যাবে। কাগজে লিখে বা নিরাপদ জায়গায় রাখুন। দুটোই হারালে কেউ ডেটা ফেরাতে পারবে না।';
+
+  @override
+  String get e2eeRecoveryCopyButton => 'কোড কপি করুন';
+
+  @override
+  String get e2eeRecoveryCopiedMessage => 'রিকভারি কোড কপি হয়েছে';
+
+  @override
+  String get e2eeRecoveryConfirmPrompt => 'নিশ্চিত করতে নিচের দুটি অংশ লিখুন';
+
+  @override
+  String e2eeRecoveryGroupLabel(String index) {
+    return 'অংশ $index';
+  }
+
+  @override
+  String get e2eeRecoveryConfirmErr => 'লিখে রাখা কোডের সাথে অংশ দুটি মিলছে না';
+
+  @override
+  String get e2eeRecoverySavedCheckbox => 'আমি রিকভারি কোড নিরাপদে লিখে রেখেছি';
+
+  @override
+  String get e2eeRecoveryFinishButton => 'খাতা তালাবদ্ধ করুন';
+
+  @override
+  String get e2eeUnlockTitle => 'খাতা খুলুন';
+
+  @override
+  String get e2eeUnlockSubtitle => 'আপনার গোপন পাসফ্রেজ দিন';
+
+  @override
+  String get e2eeUnlockButton => 'খাতা খুলুন';
+
+  @override
+  String get e2eeUnlockUseRecoveryLink =>
+      'পাসফ্রেজ ভুলে গেছেন? রিকভারি কোড দিন';
+
+  @override
+  String get e2eeUnlockResetLink => 'সব ভুলে গেছি, নতুন খাতা শুরু করুন';
+
+  @override
+  String get e2eeRecoveryUnlockTitle => 'রিকভারি কোড দিয়ে খুলুন';
+
+  @override
+  String get e2eeRecoveryUnlockSubtitle =>
+      'রিকভারি কোড দিন এবং নতুন পাসফ্রেজ সেট করুন';
+
+  @override
+  String get e2eeRecoveryCodeLabel => 'রিকভারি কোড';
+
+  @override
+  String get e2eeRecoveryUnlockButton => 'যাচাই করে নতুন পাসফ্রেজ দিন';
+
+  @override
+  String get e2eeChangePassphraseTitle => 'পাসফ্রেজ বদলান';
+
+  @override
+  String get e2eeChangePassphraseSubtitle =>
+      'শুধু তালার চাবি বদলাবে, সব লেখা ঠিক থাকবে';
+
+  @override
+  String get e2eeChangePassphraseSaved => 'পাসফ্রেজ বদলানো হয়েছে';
+
+  @override
+  String get e2eeResetTitle1 => 'সব এনক্রিপ্টেড লেখা মুছে ফেলবেন?';
+
+  @override
+  String get e2eeResetBody1 =>
+      'পাসফ্রেজ ও রিকভারি কোড ছাড়া পুরনো কোনো হিসাব, বাকি বা বাজারের ফর্দ উদ্ধার করা সম্ভব নয়। নতুন করে শুরু করলে আগের সব লেখা চিরতরে মুছে যাবে।';
+
+  @override
+  String get e2eeResetContinueButton => 'বুঝেছি, এগিয়ে যান';
+
+  @override
+  String get e2eeResetTitle2 => 'চূড়ান্ত নিশ্চিতকরণ';
+
+  @override
+  String e2eeResetBody2(String keyword) {
+    return 'এগিয়ে যেতে নিচের ঘরে \"$keyword\" লিখুন।';
+  }
+
+  @override
+  String get e2eeResetKeyword => 'মুছে ফেলুন';
+
+  @override
+  String get e2eeResetConfirmButton => 'চিরতরে মুছে নতুন শুরু করুন';
+
+  @override
+  String get e2eeResetDoneMessage =>
+      'আগের এনক্রিপ্টেড ডেটা মুছে নতুন খাতা শুরু হয়েছে';
+
+  @override
+  String get e2eeMigrationTitle => 'খাতা এনক্রিপ্ট হচ্ছে';
+
+  @override
+  String get e2eeMigrationSubtitle =>
+      'পুরনো লেখা নিরাপদভাবে নতুন তালায় সরানো হচ্ছে';
+
+  @override
+  String get e2eeMigrationBackupButton => 'আগে ব্যাকআপ ডাউনলোড করুন (JSON)';
+
+  @override
+  String get e2eeMigrationBackupHint =>
+      'ব্যাকআপ ফাইলটি এনক্রিপ্টেড নয় — নিরাপদ স্থানে রাখুন বা কাজ শেষে মুছে দিন।';
+
+  @override
+  String get e2eeMigrationBackupSuccess => 'ব্যাকআপ তৈরি হয়েছে';
+
+  @override
+  String get e2eeMigrationStartButton => 'এনক্রিপশন শুরু করুন';
+
+  @override
+  String e2eeMigrationProgress(String done, String total) {
+    return '$done / $total নথি নিরাপদ হয়েছে';
+  }
+
+  @override
+  String get e2eeMigrationDoneMessage => 'সব হিসাব নিরাপদভাবে এনক্রিপ্ট হয়েছে';
 }

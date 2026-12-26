@@ -20,6 +20,8 @@ import '../../auth/domain/app_user.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../baki/presentation/baki_providers.dart';
 import '../../bazar_list/presentation/bazar_list_providers.dart';
+import '../../encryption/presentation/encryption_providers.dart';
+import '../../encryption/presentation/encryption_screens.dart';
 import '../../ledger/domain/ledger_calculator.dart';
 import '../../ledger/domain/ledger_models.dart';
 import '../../ledger/presentation/date_jump_search_sheet.dart';
@@ -509,6 +511,7 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
     final bazarRepo = ref.read(bazarListRepositoryProvider);
     final lockNotifier = ref.read(appLockProvider.notifier);
     final reminderNotifier = ref.read(dailyReminderProvider.notifier);
+    final vaultNotifier = ref.read(encryptionVaultProvider.notifier);
     final onboardedStore = ref.read(onboardedUidStoreProvider);
     final authController = ref.read(authControllerProvider.notifier);
     final sessionEpoch = ref.read(sessionEpochProvider.notifier);
@@ -569,6 +572,7 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
       await bazarRepo.clearUserItems(user.uid);
       await lockNotifier.disableSilently();
       await reminderNotifier.disableSilently();
+      await vaultNotifier.onSignOut();
       await onboardedStore.forget(user.uid);
     } catch (_) {
       showAppSnackBar(l10n.genericError);
@@ -601,8 +605,14 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
     final activeLocale = ref.watch(appLocaleProvider);
     final isBn = activeLocale.languageCode == 'bn';
     final caps = ref.watch(platformCapabilitiesProvider);
+    final vaultState = ref.watch(encryptionVaultProvider);
+    final showE2eeControls =
+        vaultState.status == EncryptionVaultStatus.unlocked &&
+        vaultState.envelope != null;
     final showSecuritySection =
-        caps.supportsAppLock || caps.supportsDailyReminder;
+        caps.supportsAppLock ||
+        caps.supportsDailyReminder ||
+        showE2eeControls;
     final lockState = ref.watch(appLockProvider);
     final reminderState = ref.watch(dailyReminderProvider);
     final profile =
@@ -872,6 +882,108 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
                         ),
                       ),
                     ],
+                    if (showE2eeControls) ...[
+                      if (caps.supportsAppLock || caps.supportsDailyReminder)
+                        const Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: AppColors.ruleTan,
+                        ),
+                      if (caps.supportsSecureDekCaching) ...[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.e2eeRememberDeviceTitle,
+                                      style: AppTheme.uiText(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.ink,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      l10n.e2eeRememberDeviceHelper,
+                                      style: AppTheme.uiText(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w400,
+                                        color: AppColors.muted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Switch(
+                                key: const ValueKey(
+                                  'settings_e2ee_remember_switch',
+                                ),
+                                value: vaultState.rememberOnDevice,
+                                activeTrackColor: AppColors.maroon,
+                                activeThumbColor: AppColors.goldLight,
+                                onChanged: (next) => ref
+                                    .read(encryptionVaultProvider.notifier)
+                                    .setRememberOnDevice(next),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: AppColors.ruleTan,
+                        ),
+                      ],
+                      InkWell(
+                        key: const ValueKey('settings_change_passphrase_row'),
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          showChangePassphraseSheet(context);
+                        },
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 50),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.key_outlined,
+                                  size: 20,
+                                  color: AppColors.ink,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    l10n.e2eeChangePassphraseTitle,
+                                    style: AppTheme.uiText(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.chevron_right,
+                                  size: 20,
+                                  color: AppColors.muted,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -954,6 +1066,9 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
                         ? null
                         : () async {
                             Navigator.of(context).pop();
+                            await ref
+                                .read(encryptionVaultProvider.notifier)
+                                .onSignOut();
                             await ref
                                 .read(authControllerProvider.notifier)
                                 .signOut();

@@ -1837,6 +1837,378 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'আপনার সেশন শেষ হয়ে গেছে। আবার প্রবেশ করুন।'**
   String get authSessionExpired;
+
+  /// No description provided for @e2eeSetupTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'গোপন পাসফ্রেজ সেট করুন'**
+  String get e2eeSetupTitle;
+
+  /// No description provided for @e2eeSetupSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুধু আপনিই আপনার খাতা পড়তে পারবেন'**
+  String get e2eeSetupSubtitle;
+
+  /// No description provided for @e2eeSetupWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'সতর্কতা: পাসফ্রেজ এবং রিকভারি কোড—দুটোই হারিয়ে ফেললে আপনার হিসাব আর কেউ ফিরিয়ে দিতে পারবে না, এমনকি অ্যাপের নির্মাতাও নন।'**
+  String get e2eeSetupWarning;
+
+  /// No description provided for @e2eePassphraseLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'গোপন পাসফ্রেজ (কমপক্ষে ১২ অক্ষর)'**
+  String get e2eePassphraseLabel;
+
+  /// No description provided for @e2eePassphraseConfirmLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসফ্রেজ আবার লিখুন'**
+  String get e2eePassphraseConfirmLabel;
+
+  /// No description provided for @e2eeCurrentPassphraseLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'বর্তমান পাসফ্রেজ'**
+  String get e2eeCurrentPassphraseLabel;
+
+  /// No description provided for @e2eeNewPassphraseLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন পাসফ্রেজ (কমপক্ষে ১২ অক্ষর)'**
+  String get e2eeNewPassphraseLabel;
+
+  /// No description provided for @e2eeSuggestPassphraseButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'এলোমেলো পাসফ্রেজ তৈরি করুন'**
+  String get e2eeSuggestPassphraseButton;
+
+  /// No description provided for @e2eeStrengthWeak.
+  ///
+  /// In bn, this message translates to:
+  /// **'দুর্বল'**
+  String get e2eeStrengthWeak;
+
+  /// No description provided for @e2eeStrengthFair.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোটামুটি'**
+  String get e2eeStrengthFair;
+
+  /// No description provided for @e2eeStrengthGood.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভালো'**
+  String get e2eeStrengthGood;
+
+  /// No description provided for @e2eeStrengthStrong.
+  ///
+  /// In bn, this message translates to:
+  /// **'শক্তিশালী'**
+  String get e2eeStrengthStrong;
+
+  /// No description provided for @e2eeErrTooShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমপক্ষে ১২ অক্ষরের পাসফ্রেজ দিন'**
+  String get e2eeErrTooShort;
+
+  /// No description provided for @e2eeErrAllDigits.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুধু সংখ্যা (পিন) দেওয়া যাবে না — অক্ষর বা শব্দ ব্যবহার করুন'**
+  String get e2eeErrAllDigits;
+
+  /// No description provided for @e2eeErrRepetitive.
+  ///
+  /// In bn, this message translates to:
+  /// **'একই অক্ষর বারবার ব্যবহার করা যাবে না'**
+  String get e2eeErrRepetitive;
+
+  /// No description provided for @e2eeErrCommon.
+  ///
+  /// In bn, this message translates to:
+  /// **'এটি খুব পরিচিত পাসওয়ার্ড — আরও ভিন্ন শব্দ বেছে নিন'**
+  String get e2eeErrCommon;
+
+  /// No description provided for @e2eeErrPersonal.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার নাম বা ইমেইল পাসফ্রেজ হিসেবে দেওয়া যাবে না'**
+  String get e2eeErrPersonal;
+
+  /// No description provided for @e2eeErrMismatch.
+  ///
+  /// In bn, this message translates to:
+  /// **'দুটি পাসফ্রেজ মিলছে না'**
+  String get e2eeErrMismatch;
+
+  /// No description provided for @e2eeErrWrongPassphrase.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসফ্রেজ ভুল হয়েছে। আবার চেষ্টা করুন।'**
+  String get e2eeErrWrongPassphrase;
+
+  /// No description provided for @e2eeErrWrongRecovery.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিকভারি কোড সঠিক নয়। আবার যাচাই করুন।'**
+  String get e2eeErrWrongRecovery;
+
+  /// No description provided for @e2eeErrWeakStoredKdf.
+  ///
+  /// In bn, this message translates to:
+  /// **'সার্ভারে রাখা এনক্রিপশন সেটিংস নিরাপদ নয়। অনুগ্রহ করে অ্যাপ আপডেট করুন বা যাচাই করুন।'**
+  String get e2eeErrWeakStoredKdf;
+
+  /// No description provided for @e2eeRememberDeviceTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ডিভাইসে মনে রাখুন'**
+  String get e2eeRememberDeviceTitle;
+
+  /// No description provided for @e2eeRememberDeviceHelper.
+  ///
+  /// In bn, this message translates to:
+  /// **'চালু থাকলে প্রতিবার পাসফ্রেজ লিখতে হবে না'**
+  String get e2eeRememberDeviceHelper;
+
+  /// No description provided for @e2eeContinueButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরবর্তী'**
+  String get e2eeContinueButton;
+
+  /// No description provided for @e2eeRecoveryTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিকভারি কোড সংরক্ষণ করুন'**
+  String get e2eeRecoveryTitle;
+
+  /// No description provided for @e2eeRecoverySubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এটি শুধু একবারই দেখানো হবে'**
+  String get e2eeRecoverySubtitle;
+
+  /// No description provided for @e2eeRecoveryWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসফ্রেজ ভুলে গেলে শুধু এই কোড দিয়েই খাতা খোলা যাবে। কাগজে লিখে বা নিরাপদ জায়গায় রাখুন। দুটোই হারালে কেউ ডেটা ফেরাতে পারবে না।'**
+  String get e2eeRecoveryWarning;
+
+  /// No description provided for @e2eeRecoveryCopyButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোড কপি করুন'**
+  String get e2eeRecoveryCopyButton;
+
+  /// No description provided for @e2eeRecoveryCopiedMessage.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিকভারি কোড কপি হয়েছে'**
+  String get e2eeRecoveryCopiedMessage;
+
+  /// No description provided for @e2eeRecoveryConfirmPrompt.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিশ্চিত করতে নিচের দুটি অংশ লিখুন'**
+  String get e2eeRecoveryConfirmPrompt;
+
+  /// No description provided for @e2eeRecoveryGroupLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'অংশ {index}'**
+  String e2eeRecoveryGroupLabel(String index);
+
+  /// No description provided for @e2eeRecoveryConfirmErr.
+  ///
+  /// In bn, this message translates to:
+  /// **'লিখে রাখা কোডের সাথে অংশ দুটি মিলছে না'**
+  String get e2eeRecoveryConfirmErr;
+
+  /// No description provided for @e2eeRecoverySavedCheckbox.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমি রিকভারি কোড নিরাপদে লিখে রেখেছি'**
+  String get e2eeRecoverySavedCheckbox;
+
+  /// No description provided for @e2eeRecoveryFinishButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'খাতা তালাবদ্ধ করুন'**
+  String get e2eeRecoveryFinishButton;
+
+  /// No description provided for @e2eeUnlockTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'খাতা খুলুন'**
+  String get e2eeUnlockTitle;
+
+  /// No description provided for @e2eeUnlockSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার গোপন পাসফ্রেজ দিন'**
+  String get e2eeUnlockSubtitle;
+
+  /// No description provided for @e2eeUnlockButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'খাতা খুলুন'**
+  String get e2eeUnlockButton;
+
+  /// No description provided for @e2eeUnlockUseRecoveryLink.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসফ্রেজ ভুলে গেছেন? রিকভারি কোড দিন'**
+  String get e2eeUnlockUseRecoveryLink;
+
+  /// No description provided for @e2eeUnlockResetLink.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব ভুলে গেছি, নতুন খাতা শুরু করুন'**
+  String get e2eeUnlockResetLink;
+
+  /// No description provided for @e2eeRecoveryUnlockTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিকভারি কোড দিয়ে খুলুন'**
+  String get e2eeRecoveryUnlockTitle;
+
+  /// No description provided for @e2eeRecoveryUnlockSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিকভারি কোড দিন এবং নতুন পাসফ্রেজ সেট করুন'**
+  String get e2eeRecoveryUnlockSubtitle;
+
+  /// No description provided for @e2eeRecoveryCodeLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিকভারি কোড'**
+  String get e2eeRecoveryCodeLabel;
+
+  /// No description provided for @e2eeRecoveryUnlockButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'যাচাই করে নতুন পাসফ্রেজ দিন'**
+  String get e2eeRecoveryUnlockButton;
+
+  /// No description provided for @e2eeChangePassphraseTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসফ্রেজ বদলান'**
+  String get e2eeChangePassphraseTitle;
+
+  /// No description provided for @e2eeChangePassphraseSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুধু তালার চাবি বদলাবে, সব লেখা ঠিক থাকবে'**
+  String get e2eeChangePassphraseSubtitle;
+
+  /// No description provided for @e2eeChangePassphraseSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসফ্রেজ বদলানো হয়েছে'**
+  String get e2eeChangePassphraseSaved;
+
+  /// No description provided for @e2eeResetTitle1.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব এনক্রিপ্টেড লেখা মুছে ফেলবেন?'**
+  String get e2eeResetTitle1;
+
+  /// No description provided for @e2eeResetBody1.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসফ্রেজ ও রিকভারি কোড ছাড়া পুরনো কোনো হিসাব, বাকি বা বাজারের ফর্দ উদ্ধার করা সম্ভব নয়। নতুন করে শুরু করলে আগের সব লেখা চিরতরে মুছে যাবে।'**
+  String get e2eeResetBody1;
+
+  /// No description provided for @e2eeResetContinueButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'বুঝেছি, এগিয়ে যান'**
+  String get e2eeResetContinueButton;
+
+  /// No description provided for @e2eeResetTitle2.
+  ///
+  /// In bn, this message translates to:
+  /// **'চূড়ান্ত নিশ্চিতকরণ'**
+  String get e2eeResetTitle2;
+
+  /// No description provided for @e2eeResetBody2.
+  ///
+  /// In bn, this message translates to:
+  /// **'এগিয়ে যেতে নিচের ঘরে \"{keyword}\" লিখুন।'**
+  String e2eeResetBody2(String keyword);
+
+  /// No description provided for @e2eeResetKeyword.
+  ///
+  /// In bn, this message translates to:
+  /// **'মুছে ফেলুন'**
+  String get e2eeResetKeyword;
+
+  /// No description provided for @e2eeResetConfirmButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'চিরতরে মুছে নতুন শুরু করুন'**
+  String get e2eeResetConfirmButton;
+
+  /// No description provided for @e2eeResetDoneMessage.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগের এনক্রিপ্টেড ডেটা মুছে নতুন খাতা শুরু হয়েছে'**
+  String get e2eeResetDoneMessage;
+
+  /// No description provided for @e2eeMigrationTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'খাতা এনক্রিপ্ট হচ্ছে'**
+  String get e2eeMigrationTitle;
+
+  /// No description provided for @e2eeMigrationSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পুরনো লেখা নিরাপদভাবে নতুন তালায় সরানো হচ্ছে'**
+  String get e2eeMigrationSubtitle;
+
+  /// No description provided for @e2eeMigrationBackupButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগে ব্যাকআপ ডাউনলোড করুন (JSON)'**
+  String get e2eeMigrationBackupButton;
+
+  /// No description provided for @e2eeMigrationBackupHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপ ফাইলটি এনক্রিপ্টেড নয় — নিরাপদ স্থানে রাখুন বা কাজ শেষে মুছে দিন।'**
+  String get e2eeMigrationBackupHint;
+
+  /// No description provided for @e2eeMigrationBackupSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপ তৈরি হয়েছে'**
+  String get e2eeMigrationBackupSuccess;
+
+  /// No description provided for @e2eeMigrationStartButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'এনক্রিপশন শুরু করুন'**
+  String get e2eeMigrationStartButton;
+
+  /// No description provided for @e2eeMigrationProgress.
+  ///
+  /// In bn, this message translates to:
+  /// **'{done} / {total} নথি নিরাপদ হয়েছে'**
+  String e2eeMigrationProgress(String done, String total);
+
+  /// No description provided for @e2eeMigrationDoneMessage.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব হিসাব নিরাপদভাবে এনক্রিপ্ট হয়েছে'**
+  String get e2eeMigrationDoneMessage;
 }
 
 class _AppLocalizationsDelegate
