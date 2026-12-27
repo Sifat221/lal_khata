@@ -166,6 +166,7 @@ void main() {
         expect(android.supportsScreenSecurity, isTrue);
         expect(android.supportsSmsLauncher, isTrue);
         expect(android.supportsPhysicalKeyboardKeypad, isFalse);
+        expect(android.supportsSecureDekCaching, isTrue);
 
         const ios = PlatformCapabilities.ios();
         expect(ios.isWeb, isFalse);
@@ -174,6 +175,7 @@ void main() {
         expect(ios.supportsScreenSecurity, isFalse);
         expect(ios.supportsSmsLauncher, isTrue);
         expect(ios.supportsPhysicalKeyboardKeypad, isFalse);
+        expect(ios.supportsSecureDekCaching, isTrue);
 
         const web = PlatformCapabilities.web();
         expect(web.isWeb, isTrue);
@@ -182,6 +184,7 @@ void main() {
         expect(web.supportsScreenSecurity, isFalse);
         expect(web.supportsSmsLauncher, isFalse);
         expect(web.supportsPhysicalKeyboardKeypad, isTrue);
+        expect(web.supportsSecureDekCaching, isFalse);
       },
     );
 
@@ -337,13 +340,23 @@ void main() {
             }
           }
 
+          // Backup download & restore rows are present on all platforms.
+          expect(
+            find.byKey(const ValueKey('settings_backup_download_row')),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(const ValueKey('settings_backup_restore_row')),
+            findsOneWidget,
+          );
+
           // Close settings sheet.
           Navigator.of(
             tester.element(find.byKey(const ValueKey('lang_bn_btn'))),
           ).pop();
           await tester.pumpAndSettle();
 
-          // Check Baki SMS button visibility.
+          // Check Baki SMS button visibility & polite reminder availability.
           await tester.tap(find.text('আজকের পাতা খুলুন'));
           await tester.pumpAndSettle();
           await tester.tap(find.text('বাকি'));
@@ -354,6 +367,7 @@ void main() {
           } else {
             expect(find.text('তাগাদা পাঠান'), findsOneWidget);
           }
+          expect(find.text('মনে করিয়ে দিন'), findsOneWidget);
           expect(tester.takeException(), isNull);
         },
       );

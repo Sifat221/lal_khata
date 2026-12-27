@@ -28,31 +28,37 @@
 - **Real-calendar behaviour:** Day, month, and year rollovers plus leap years refresh live across midnight and app resume via a single `clockProvider` (with debug-only fake clock support).
 
 ### 🤝 Baki & Cash Reconciliation
-- **Baki (বাকির খাতা):** Track receivable (`পাবো`) and payable (`দেবো`) balances per person with SMS reminders (`তাগাদা পাঠান`), keypad settle with overpay guard, single-transaction edit/delete, and an optional linked cash-book entry (`আজকের খাতাতেও লিখুন`) kept in sync in the same `WriteBatch`.
+- **Baki (বাকির খাতা):** Track receivable (`পাবো`) and payable (`দেবো`) balances per person with SMS reminders (`তাগাদা পাঠান` on mobile), a **polite editable reminder (`মনে করিয়ে দিন`)** shown only when money is owed to the user (Android system share sheet, Web Share API with clipboard fallback; no contacts/SMS permission and never saved or logged), keypad settle with overpay guard, single-transaction edit/delete, and an optional linked cash-book entry (`আজকের খাতাতেও লিখুন`) kept in sync in the same `WriteBatch`.
 - **Hisab Milan (হিসাব মিলান):** Count cash notes (`১০০০`–`১০`) against book cash, record unknown shortfall/surplus adjustments (`অজানা খরচ` / `অজানা জমা`), and stamp the daily seal (`সিল`) with a consecutive-day streak.
 
-### 🛒 Everyday Helpers & Security
+### 🛒 Everyday Helpers, Backup & Security
 - **Bazar list (বাজারের ফর্দ):** Ruled shopping checklist with optional estimated prices that opens the Write screen prefilled (`খরচ`, `বাজার`, combined memo and total) and removes checked items after saving.
 - **Write from SMS (মেসেজ থেকে লিখুন):** Paste-only local parser for bKash, Nagad, and Rocket style messages—ignores fee and balance lines, requests no SMS permission, and never stores pasted text.
+- **End-to-end encryption (v2):** Client-side AES-256-GCM encryption with location-bound AAD, 256-bit DEK wrapped via PBKDF2-HMAC-SHA256 (≥ 600,000 iterations) for passphrase and 128-bit recovery code, Android Keystore/iOS Keychain caching (Web RAM-only), and crash-safe resumable v1→v2 migration.
+- **JSON Backup & Non-Destructive Restore:** Download a plaintext JSON backup (`ব্যাকআপ ডাউনলোড করুন (JSON)`) with an explicit unencrypted-file warning, and restore missing records (`ব্যাকআপ থেকে ফেরত আনুন`) after full pre-write schema/reference validation, preview confirmation, opening-date enforcement, atomic linked Baki+ledger pairing, ≤ 400-op encrypted batches, and `monthSummaries` recomputation.
 - **Offline-first & Bangla-first:** Cloud Firestore persistent cache updates the UI immediately without awaiting server ack; Bangla (`bn`) is default with `en` available, using Bangla digits, `৳` Indian grouping (`১২,৩৪,৫৬৭`), and bundled Bangla fonts.
-- **App lock & daily reminder:** Biometric/PIN lock (`local_auth`) on startup and after >30 seconds in background, toggling Android `FLAG_SECURE` to hide the app-switcher preview only while enabled, plus an optional daily local reminder.
+- **App lock & daily reminder:** Biometric/PIN lock (`local_auth`) on startup and after >30 seconds in background, toggling Android `FLAG_SECURE` to hide the app-switcher preview only while enabled (and on the recovery code screen), plus an optional daily local reminder.
 
 ---
 
 ## Platform support
 
-Capabilities are controlled from a single source (`platformCapabilitiesProvider`). Unsupported features are hidden cleanly and never crash. iOS entries are marked `unverified` because native iOS builds and runtime checks require macOS and Xcode.
+Capabilities are controlled from a single source (`platformCapabilitiesProvider`). Unsupported features are hidden cleanly and never crash. iOS entries are marked `unverified` (or `not available` where no native iOS channel exists yet) because native iOS builds and runtime checks require macOS and Xcode.
 
 | Feature | Android | iOS | Web |
 | --- | --- | --- | --- |
 | Daily page | available | unverified | available |
-| Baki\* | available | unverified | available |
+| Baki (SMS `তাগাদা পাঠান`)\* | available | unverified | not available |
+| Polite Baki reminder (`মনে করিয়ে দিন`)‡ | available | unverified | available |
 | Milan and seal | available | unverified | available |
 | Month summary | available | unverified | available |
 | Bazar list | available | unverified | available |
 | SMS paste | available | unverified | available |
 | Email sign-in | available | unverified | available |
 | Google sign-in | available | unverified | available |
+| End-to-end encryption (v2)§ | available | unverified | available |
+| JSON backup download‡ | available | unverified | available |
+| JSON backup restore‡ | available | not available | available |
 | App lock | available | unverified | not available |
 | App-switcher preview hiding | available | not available | not available |
 | Daily reminder | available | unverified | not available |
@@ -60,7 +66,9 @@ Capabilities are controlled from a single source (`platformCapabilitiesProvider`
 | Offline persistence† | available | unverified | available |
 
 \* Baki's "Send SMS reminder" (`তাগাদা পাঠান`) button is hidden on Web (`sms:` links are mobile-only).  
-† Web uses IndexedDB multi-tab persistence and falls back to online-only in private browsing.
+† Web uses IndexedDB multi-tab persistence and falls back to online-only in private browsing.  
+‡ On Android, backup save/pick uses SAF (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`) and polite reminders use the Android system share sheet (`ACTION_SEND`). On Web, backup uses browser download / `<input type="file">` and polite reminders use Web Share API with clipboard fallback. On iOS, native Swift handlers for `com.lal_khata/backup_export` and `com.lal_khata/text_share` are not yet implemented (polite reminder and export degrade safely to clipboard; JSON file restore picker returns `null` until added on macOS).  
+§ Mobile caches the unwrapped DEK in Keystore/Keychain with `"এই ডিভাইসে মনে রাখুন"`; Web holds the DEK in browser-tab memory only.
 
 ---
 
@@ -73,6 +81,7 @@ Capabilities are controlled from a single source (`platformCapabilitiesProvider`
 | Navigation | `go_router` (`^14.8.1`, `ShellRoute` bottom navigation) |
 | Authentication | `firebase_auth` (`^5.5.1`) + `google_sign_in` (`^6.2.2`) — Email/Password & Google |
 | Database & Offline Sync | `cloud_firestore` (`^5.6.5`, offline persistence enabled) |
+| End-to-End Encryption | `cryptography` (`^2.9.0`), `cryptography_flutter` (`^2.3.4`), `flutter_secure_storage` (`^11.2.0`) |
 | Device Lock & Storage | `local_auth` (`^2.3.0`), `shared_preferences` (`^2.5.3`), Android `FLAG_SECURE` channel |
 | Local Notifications | `flutter_local_notifications` (`^19.4.2`) + `timezone` (`^0.10.1`) |
 | Localization & Intents | `flutter_localizations`, `intl` + ARB (`bn` default, `en`), `url_launcher` (`^6.3.1`) |
@@ -86,16 +95,19 @@ Capabilities are controlled from a single source (`platformCapabilitiesProvider`
 lib/
 ├── core/
 │   ├── config/        # Runtime flags (FAKE_TODAY, USE_EMULATOR, DEMO_MODE) & Firebase bootstrap
+│   ├── crypto/        # AES-256-GCM v2 envelope, PBKDF2-HMAC-SHA256, recovery code & passphrase validator
 │   ├── data/          # Debug-only demo seed dataset
 │   ├── routing/       # GoRouter config, auth/welcome gate & bottom-nav shell
+│   ├── services/      # Cross-platform plain-text share gateway (Android ACTION_SEND / Web Share + clipboard)
 │   ├── theme/         # KhataColors paper-and-ink palette & bundled typography
 │   ├── utils/         # App clock, DateKey helpers & Bangla money/date formatters
 │   └── widgets/       # PaperScaffold, KhataHeader, LedgerTable, BanglaKeypad, animations
 ├── features/
 │   ├── auth/          # Sign-in, sign-up, Google auth & first-time /welcome onboarding
-│   ├── baki/          # Person receivable/payable ledger, settle sheet & txn edit/delete
+│   ├── baki/          # Person receivable/payable ledger, settle sheet, polite reminder & txn edit/delete
 │   ├── bazar_list/    # Ruled shopping checklist & prefilled Write handoff
-│   ├── cover/         # Cloth-bound cover, past-months shelf & Khata settings sheet
+│   ├── cover/         # Cloth-bound cover, past-months shelf & Khata settings sheet (incl. Backup & Restore)
+│   ├── encryption/    # E2EE vault, encrypted v2 repos, crash-safe v1->v2 migrator, JSON backup & restore
 │   ├── ledger/        # Daily ledger page, carry calculator, date-jump & 12-month search
 │   ├── milan/         # Note counter, cash reconciliation, seal & streak logic
 │   ├── month/         # Full-screen monthly volume summary & seal day circles
@@ -108,9 +120,9 @@ lib/
 ### Key Design Decisions
 - **Integer poisha money:** Every amount is stored and computed as `int` poisha (`100` poisha = `৳ 1`), never `double`.
 - **Local date strings:** Dates are stored as local-calendar `YYYY-MM-DD` strings (`DateKey`) to avoid timezone rollover drift.
-- **Atomic `monthSummaries`:** Entry creates, edits, deletes, and linked Baki edits/deletes update `monthSummaries/{YYYY-MM}` via `FieldValue.increment` inside the same `WriteBatch`.
-- **Non-blocking offline writes:** Normal `WriteBatch.commit()` calls are never awaited on UI paths so offline writes reflect immediately, surfacing localized snackbars on failure.
-- **Owner-only security rules:** `firestore.rules` enforces `request.auth.uid == userId` with field type, range, and length validation across all subcollections.
+- **Client-computed encrypted `monthSummaries`:** In Schema v2, `monthSummaries/{YYYY-MM}` are encrypted documents computed client-side from decrypted entries (with debounced self-healing and zero `FieldValue.increment` on ciphertext) so opening the app reads only `users/{uid}` + `monthSummaries/*` + current month's entries.
+- **Non-blocking offline writes:** Normal UI mutations never await server commit acknowledgements so offline writes reflect immediately, surfacing localized snackbars on failure.
+- **Owner-only staged security rules:** `firestore.rules` (Stage 1 transition) and `firestore.strict.rules` (Stage 2 strict v2-only via `firebase.strict.json`) enforce `request.auth.uid == userId`, bounded ciphertext, `hasOnly` field whitelists, and KDF iteration minimums.
 
 ```mermaid
 flowchart LR
@@ -200,16 +212,17 @@ flutter analyze
 flutter test
 ```
 
-- **178 passing tests** across 18 test files under `test/`, covering AES-256-GCM / PBKDF2 known-answer vectors, KDF parameter hardening, encrypted repositories & 5,000-entry read bounds, crash-safe v1→v2 migration, the encrypted E2E privacy canary, integer-poisha formatting, 500-sequence carry-chain property tests, cross-month & leap-year rollovers, linked Baki/ledger consistency, seal bounds, SMS parsing, platform capabilities (Android/iOS/Web), web desktop UX/back-routing/midnight rollover, 6-viewport × 2-scale layout & safe-area parity, concurrent Android+Web data parity, and the full 12-step real-app end-to-end journey test (`test/e2e_journey_test.dart`).
-- **Firestore rules testing:** Both Stage 1 transition rules (`firestore.rules`) and Stage 2 strict v2-only rules (`firestore.strict.rules` via `firebase.strict.json`) are exercised against the Firebase Emulator Suite via `tool/test_firestore_rules.mjs`:
+- **187 passing tests** across 22 test files under `test/`, covering AES-256-GCM / PBKDF2 known-answer vectors, KDF parameter hardening, encrypted repositories & 5,000-entry read bounds, crash-safe v1→v2 migration, JSON backup validation & encrypted non-destructive restore (including migration-era backups, crash-resume, partial restore, and post-restore privacy canary), polite বাকি reminder visibility/template/sharing, the encrypted E2E privacy canary, integer-poisha formatting, 500-sequence carry-chain property tests, cross-month & leap-year rollovers, linked Baki/ledger consistency, seal bounds, SMS parsing, platform capabilities (Android/iOS/Web), web desktop UX/back-routing/midnight rollover, 6-viewport × 2-scale layout & safe-area parity, concurrent Android+Web data parity, and the full 12-step real-app end-to-end journey test (`test/e2e_journey_test.dart`).
+- **Firestore rules & trace replay testing:** Both Stage 1 transition rules (`firestore.rules`) and Stage 2 strict v2-only rules (`firestore.strict.rules` via `firebase.strict.json`) are exercised against the Firebase Emulator Suite via `tool/test_firestore_rules.mjs` and exact Dart-captured batch replay (`tool/replay_rules_traces.mjs`):
   ```bash
-  firebase emulators:exec --only firestore --project YOUR_PROJECT_ID "node tool/test_firestore_rules.mjs --stage=1"
-  firebase emulators:exec --only firestore --config firebase.strict.json --project YOUR_PROJECT_ID "node tool/test_firestore_rules.mjs --stage=2"
+  flutter test test/rules_replay_dump_test.dart
+  firebase emulators:exec --only firestore --project YOUR_PROJECT_ID "node tool/test_firestore_rules.mjs --stage=1 && node tool/replay_rules_traces.mjs --stage=1"
+  firebase emulators:exec --only firestore --config firebase.strict.json --project YOUR_PROJECT_ID "node tool/test_firestore_rules.mjs --stage=2 && node tool/replay_rules_traces.mjs --stage=2"
   ```
 
 ---
 
-## Encryption & Limits
+## Encryption, Backup & Limits
 
 Lal Khata uses client-side end-to-end encryption (AES-256-GCM with location-bound AAD, 256-bit DEK wrapped via PBKDF2-HMAC-SHA256 at ≥ 600,000 iterations for both user passphrase and a 128-bit recovery code). Full technical specification: [docs/ENCRYPTION_DESIGN.md](docs/ENCRYPTION_DESIGN.md).
 
@@ -218,6 +231,8 @@ Lal Khata uses client-side end-to-end encryption (AES-256-GCM with location-boun
 - **Does NOT protect against:** A malicious or compromised app or web update shipping hostile client code (which could read passphrases or decrypted data on the client at runtime).
 - **No recovery without passphrase or recovery code:** Losing **both** your passphrase and your recovery code means **nobody** (including the app developer or Firebase support) can recover your encrypted data.
 - **Metadata that stays visible:** Firebase Auth email addresses and UIDs, document counts and ciphertext sizes, timestamps (`createdAt`/`updatedAt`), and top-level `date` / `monthKey` fields used for bounded month queries.
+- **Plaintext JSON backups:** Downloaded JSON backup files store your ledger unencrypted (`"এই ফাইলে আপনার হিসাব খোলা অবস্থায় থাকবে। নিরাপদ জায়গায় রাখুন।"`); keep them private or delete them when no longer needed. Restoring never overwrites or deletes existing records, but records deleted after the backup will return.
+- **Polite বাকি reminders (`মনে করিয়ে দিন`):** Require no contacts or SMS permission, do not store phone numbers, and are never saved or logged; on browsers without Web Share API (and on iOS until native share is added), the message copies to the clipboard instead.
 - **Web vs Mobile key caching:** Mobile caches the unwrapped DEK in Android Keystore / iOS Keychain when `"এই ডিভাইসে মনে রাখুন"` is enabled; Web keeps the DEK strictly in RAM for the current browser session only.
 
 ---

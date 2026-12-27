@@ -1,8 +1,8 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -1361,6 +1361,115 @@ void main() {
           find.byKey(ValueKey('baki_polite_reminder_${settledTarget.id}')),
           findsNothing,
         );
+      },
+    );
+  });
+
+  group('Platform Channel Gateways — Backup Export/Picker & Text Share', () {
+    test(
+      'mobile MethodChannels invoke saveBackupJson, pickBackupJson (with TOO_LARGE), shareText, and fall back safely on MissingPluginException',
+      () async {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        const backupChannel = MethodChannel('com.lal_khata/backup_export');
+        const shareChannel = MethodChannel('com.lal_khata/text_share');
+        const clipboardChannel = SystemChannels.platform;
+
+        final calls = <String>[];
+        String? clipboardData;
+        var throwTooLarge = false;
+        var simulateMissingPlugin = false;
+
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(backupChannel, (call) async {
+              calls.add('backup:${call.method}');
+              if (simulateMissingPlugin) {
+                throw MissingPluginException('not implemented');
+              }
+              if (call.method == 'saveBackupJson') return true;
+              if (call.method == 'pickBackupJson') {
+                if (throwTooLarge) {
+                  throw PlatformException(code: 'TOO_LARGE');
+                }
+                return '{"app":"Lal Khata"}';
+              }
+              return null;
+            });
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(shareChannel, (call) async {
+              calls.add('share:${call.method}');
+              if (simulateMissingPlugin) {
+                throw MissingPluginException('not implemented');
+              }
+              return true;
+            });
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(clipboardChannel, (call) async {
+              if (call.method == 'Clipboard.setData') {
+                final args = Map<Object?, Object?>.from(call.arguments as Map);
+                clipboardData = args['text'] as String?;
+              }
+              return null;
+            });
+        addTearDown(() {
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+              .setMockMethodCallHandler(backupChannel, null);
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+              .setMockMethodCallHandler(shareChannel, null);
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+              .setMockMethodCallHandler(clipboardChannel, null);
+        });
+
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+
+        final exporter = container.read(backupExporterProvider);
+        final picker = container.read(backupFilePickerProvider);
+        final sharer = container.read(textShareGatewayProvider);
+
+        // 1. Android happy path
+        await exporter.exportJson(
+          fileName: 'lal_khata_backup_2026-12-27.json',
+          jsonContent: '{"app":"Lal Khata"}',
+        );
+        expect(await picker.pickJsonFile(), '{"app":"Lal Khata"}');
+        expect(
+          await sharer.shareText('Reminder message'),
+          TextShareResult.shared,
+        );
+        expect(calls, [
+          'backup:saveBackupJson',
+          'backup:pickBackupJson',
+          'share:shareText',
+        ]);
+
+        // 2. TOO_LARGE error maps to BackupValidationException(fileTooLarge)
+        throwTooLarge = true;
+        await expectLater(
+          picker.pickJsonFile(),
+          throwsA(
+            isA<BackupValidationException>().having(
+              (e) => e.code,
+              'code',
+              BackupValidationErrorCode.fileTooLarge,
+            ),
+          ),
+        );
+
+        // 3. MissingPluginException (e.g., unimplemented native channel on iOS/desktop)
+        //    degrades gracefully: picker returns null, share & export copy to clipboard!
+        throwTooLarge = false;
+        simulateMissingPlugin = true;
+        expect(await picker.pickJsonFile(), isNull);
+        expect(
+          await sharer.shareText('Fallback reminder'),
+          TextShareResult.copiedToClipboard,
+        );
+        expect(clipboardData, 'Fallback reminder');
+        await exporter.exportJson(
+          fileName: 'backup.json',
+          jsonContent: '{"fallback":true}',
+        );
+        expect(clipboardData, '{"fallback":true}');
       },
     );
   });
