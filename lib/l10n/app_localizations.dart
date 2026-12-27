@@ -2209,6 +2209,216 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সব হিসাব নিরাপদভাবে এনক্রিপ্ট হয়েছে'**
   String get e2eeMigrationDoneMessage;
+
+  /// No description provided for @settingsSectionBackup.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপ ও পুনরুদ্ধার'**
+  String get settingsSectionBackup;
+
+  /// No description provided for @backupDownloadTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপ ডাউনলোড করুন (JSON)'**
+  String get backupDownloadTitle;
+
+  /// No description provided for @backupDownloadWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফাইলে আপনার হিসাব খোলা অবস্থায় থাকবে। নিরাপদ জায়গায় রাখুন।'**
+  String get backupDownloadWarning;
+
+  /// No description provided for @backupDownloadConfirmButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'ডাউনলোড করুন'**
+  String get backupDownloadConfirmButton;
+
+  /// No description provided for @backupDownloadSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপ তৈরি হয়েছে'**
+  String get backupDownloadSuccess;
+
+  /// No description provided for @backupRestoreTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপ থেকে ফেরত আনুন'**
+  String get backupRestoreTitle;
+
+  /// No description provided for @backupRestoreSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগের JSON ফাইল থেকে হারানো লেখা ফেরত আনুন'**
+  String get backupRestoreSubtitle;
+
+  /// No description provided for @restorePreviewTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপ যাচাই হয়েছে'**
+  String get restorePreviewTitle;
+
+  /// No description provided for @restorePreviewRecordsSummary.
+  ///
+  /// In bn, this message translates to:
+  /// **'এন্ট্রি {entries}টি · ব্যক্তি {people}জন · বাকি লেনদেন {txns}টি · মিলান {recs}টি · ফর্দ {items}টি'**
+  String restorePreviewRecordsSummary(
+    String entries,
+    String people,
+    String txns,
+    String recs,
+    String items,
+  );
+
+  /// No description provided for @restorePreviewToAdd.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন যোগ হবে: {count}টি নথি'**
+  String restorePreviewToAdd(String count);
+
+  /// No description provided for @restorePreviewSkipped.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগে থেকেই আছে (বাদ যাবে): {count}টি নথি'**
+  String restorePreviewSkipped(String count);
+
+  /// No description provided for @restorePreviewDateRange.
+  ///
+  /// In bn, this message translates to:
+  /// **'তারিখের সীমা: {start} — {end}'**
+  String restorePreviewDateRange(String start, String end);
+
+  /// No description provided for @restorePreviewDeletedReturnNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপ নেওয়ার পর মুছে ফেলা কোনো লেখা থাকলে সেগুলো আবার ফিরে আসবে। আগে থেকে থাকা কোনো লেখা মুছবে বা বদলাবে না।'**
+  String get restorePreviewDeletedReturnNotice;
+
+  /// No description provided for @restorePreviewOpeningImport.
+  ///
+  /// In bn, this message translates to:
+  /// **'খাতা ফাঁকা থাকায় শুরুর টাকা ও তারিখ ব্যাকআপ থেকে নেওয়া হবে।'**
+  String get restorePreviewOpeningImport;
+
+  /// No description provided for @restorePreviewOpeningKeep.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার বর্তমান শুরুর টাকা ও তারিখ অপরিবর্তিত থাকবে।'**
+  String get restorePreviewOpeningKeep;
+
+  /// No description provided for @restoreDifferentAccountWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'সতর্কতা: এই ব্যাকআপ ফাইলটি অন্য অ্যাকাউন্ট থেকে নেওয়া হয়েছে। নিশ্চিত হলেই কেবল এগিয়ে যান।'**
+  String get restoreDifferentAccountWarning;
+
+  /// No description provided for @restoreBlockedOpeningDateError.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপে আপনার খাতার শুরুর তারিখ ({openingDate})-এর আগের লেখা আছে, তাই এটি ফেরত আনা যাবে না।'**
+  String restoreBlockedOpeningDateError(String openingDate);
+
+  /// No description provided for @restoreConfirmButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফেরত আনুন'**
+  String get restoreConfirmButton;
+
+  /// No description provided for @restoreNothingToAdd.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ব্যাকআপের সব লেখা আগে থেকেই আপনার খাতায় আছে।'**
+  String get restoreNothingToAdd;
+
+  /// No description provided for @restoreSuccessMessage.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count}টি নথি নিরাপদভাবে ফেরত আনা হয়েছে'**
+  String restoreSuccessMessage(String count);
+
+  /// No description provided for @restoreProgressLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'{done} / {total} নথি সংরক্ষণ হচ্ছে...'**
+  String restoreProgressLabel(String done, String total);
+
+  /// No description provided for @restoreErrInvalidFile.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইলটি সঠিক লাল খাতা ব্যাকআপ নয়। কোনো লেখা পরিবর্তন করা হয়নি।'**
+  String get restoreErrInvalidFile;
+
+  /// No description provided for @restoreErrTooLarge.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপ ফাইলটি অনেক বড় (সর্বোচ্চ ১০ মেগাবাইট)। কোনো লেখা পরিবর্তন করা হয়নি।'**
+  String get restoreErrTooLarge;
+
+  /// No description provided for @restoreErrUnsupportedVersion.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ব্যাকআপের সংস্করণ সমর্থিত নয়। কোনো লেখা পরিবর্তন করা হয়নি।'**
+  String get restoreErrUnsupportedVersion;
+
+  /// No description provided for @restoreErrInvalidAmount.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপে ভুল টাকার অঙ্ক পাওয়া গেছে। কোনো লেখা পরিবর্তন করা হয়নি।'**
+  String get restoreErrInvalidAmount;
+
+  /// No description provided for @restoreErrInvalidDate.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপে ভুল তারিখ পাওয়া গেছে। কোনো লেখা পরিবর্তন করা হয়নি।'**
+  String get restoreErrInvalidDate;
+
+  /// No description provided for @restoreErrBrokenReference.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাকআপে বাকি ও খাতার লেখার যোগসূত্র ভেঙে গেছে। কোনো লেখা পরিবর্তন করা হয়নি।'**
+  String get restoreErrBrokenReference;
+
+  /// No description provided for @bakiPoliteReminderButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'মনে করিয়ে দিন'**
+  String get bakiPoliteReminderButton;
+
+  /// No description provided for @bakiPoliteReminderTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'মনে করিয়ে দিন'**
+  String get bakiPoliteReminderTitle;
+
+  /// No description provided for @bakiPoliteReminderTemplate.
+  ///
+  /// In bn, this message translates to:
+  /// **'{name}, কেমন আছেন? আমার হিসাবে আপনার কাছে {amount} বাকি আছে। সুবিধামতো দিয়ে দিলে ভালো হয়। ধন্যবাদ।'**
+  String bakiPoliteReminderTemplate(String name, String amount);
+
+  /// No description provided for @bakiPoliteReminderShareButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'শেয়ার করুন'**
+  String get bakiPoliteReminderShareButton;
+
+  /// No description provided for @bakiPoliteReminderCopied.
+  ///
+  /// In bn, this message translates to:
+  /// **'মেসেজ কপি করা হয়েছে'**
+  String get bakiPoliteReminderCopied;
+
+  /// No description provided for @bakiPoliteReminderEmptyError.
+  ///
+  /// In bn, this message translates to:
+  /// **'শেয়ার করার আগে মেসেজ লিখুন'**
+  String get bakiPoliteReminderEmptyError;
+
+  /// No description provided for @bakiPoliteReminderHelper.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাঠানোর আগে চাইলে মেসেজটি বদলে নিতে পারেন। এটি কোথাও সংরক্ষণ করা হবে না।'**
+  String get bakiPoliteReminderHelper;
 }
 
 class _AppLocalizationsDelegate

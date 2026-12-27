@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/platform_capabilities.dart';
+import '../../../core/services/text_share.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/bangla_formatters.dart';
 import '../../../core/utils/date_key.dart';
+import '../../../core/widgets/app_messenger.dart';
 import '../../../core/widgets/bangla_keypad.dart';
 import '../../../core/widgets/maroon_header.dart';
 import '../../../core/widgets/segmented_toggle.dart';
@@ -27,6 +29,46 @@ class _BakiScreenState extends ConsumerState<BakiScreen> {
   BakiFilter _filter = BakiFilter.all;
   String? _expandedPersonId;
   bool _hasUserInteractedWithExpansion = false;
+
+  Future<void> _showPoliteReminderSheet(
+    BuildContext context,
+    BakiPerson person,
+    bool isBangla,
+  ) async {
+    if (person.netBalancePaisa <= 0) return;
+    final l10n = AppLocalizations.of(context);
+    final formattedAmount = BanglaFormatters.formatPaisa(
+      person.absBalancePaisa,
+      withSymbol: true,
+      bangla: isBangla,
+    );
+    final initialMessage = l10n.bakiPoliteReminderTemplate(
+      person.name,
+      formattedAmount,
+    );
+    final shareGateway = ref.read(textShareGatewayProvider);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.paper,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) => _PoliteReminderSheet(
+        initialMessage: initialMessage,
+        onShare: (message) async {
+          final result = await shareGateway.shareText(message);
+          if (result == TextShareResult.copiedToClipboard) {
+            showAppSnackBar(l10n.bakiPoliteReminderCopied);
+          }
+          if (sheetCtx.mounted && Navigator.of(sheetCtx).canPop()) {
+            Navigator.of(sheetCtx).pop();
+          }
+        },
+      ),
+    );
+  }
 
   Future<void> _sendSmsReminder(
     BuildContext context,
@@ -940,6 +982,11 @@ class _BakiScreenState extends ConsumerState<BakiScreen> {
                               _showPersonMenu(context, filtered[i]),
                           onSendReminder: () =>
                               _sendSmsReminder(context, filtered[i], isBangla),
+                          onPoliteReminder: () => _showPoliteReminderSheet(
+                            context,
+                            filtered[i],
+                            isBangla,
+                          ),
                           onAddMore: () =>
                               _showAddMoreSheet(context, filtered[i]),
                           onSettle: () =>
@@ -1799,6 +1846,7 @@ class _BakiPersonCard extends ConsumerWidget {
     required this.onToggleExpand,
     required this.onLongPress,
     required this.onSendReminder,
+    required this.onPoliteReminder,
     required this.onAddMore,
     required this.onSettle,
     required this.onLongPressTxn,
@@ -1813,6 +1861,7 @@ class _BakiPersonCard extends ConsumerWidget {
   final VoidCallback onToggleExpand;
   final VoidCallback onLongPress;
   final VoidCallback onSendReminder;
+  final VoidCallback onPoliteReminder;
   final VoidCallback onAddMore;
   final VoidCallback onSettle;
   final ValueChanged<BakiTxn> onLongPressTxn;
@@ -2201,11 +2250,244 @@ class _BakiPersonCard extends ConsumerWidget {
                       ),
                     ],
                   ),
+                  if (person.netBalancePaisa > 0) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: OutlinedButton.icon(
+                          key: ValueKey('baki_polite_reminder_${person.id}'),
+                          onPressed: onPoliteReminder,
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: AppColors.paperWhite,
+                            foregroundColor: AppColors.ink,
+                            side: const BorderSide(
+                              color: AppColors.ink,
+                              width: 1.2,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                          ),
+                          icon: const Icon(Icons.share_outlined, size: 17),
+                          label: Text(
+                            l10n.bakiPoliteReminderButton,
+                            style: AppTheme.uiText(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.ink,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Editable polite reminder sheet shown ONLY for people who owe the user.
+/// Never stores, persists, or logs the reminder message.
+class _PoliteReminderSheet extends StatefulWidget {
+  const _PoliteReminderSheet({
+    required this.initialMessage,
+    required this.onShare,
+  });
+
+  final String initialMessage;
+  final Future<void> Function(String message) onShare;
+
+  @override
+  State<_PoliteReminderSheet> createState() => _PoliteReminderSheetState();
+}
+
+class _PoliteReminderSheetState extends State<_PoliteReminderSheet> {
+  late final TextEditingController _msgCtrl;
+  bool _sharing = false;
+  String? _errorMsg;
+
+  @override
+  void initState() {
+    super.initState();
+    _msgCtrl = TextEditingController(text: widget.initialMessage);
+  }
+
+  @override
+  void dispose() {
+    _msgCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final trimmed = _msgCtrl.text.trim();
+    if (trimmed.isEmpty) {
+      setState(() {
+        _errorMsg = AppLocalizations.of(context).bakiPoliteReminderEmptyError;
+      });
+      return;
+    }
+    setState(() {
+      _sharing = true;
+      _errorMsg = null;
+    });
+    try {
+      await widget.onShare(trimmed);
+    } finally {
+      if (mounted) {
+        setState(() => _sharing = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      key: const ValueKey('baki_polite_reminder_sheet'),
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          12,
+          20,
+          MediaQuery.of(context).viewInsets.bottom + 20,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                l10n.bakiPoliteReminderTitle,
+                style: AppTheme.ledgerText(
+                  fontSize: 21,
+                  color: AppColors.maroon,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                key: const ValueKey('baki_reminder_message_field'),
+                controller: _msgCtrl,
+                maxLines: 5,
+                minLines: 3,
+                style: AppTheme.ledgerText(fontSize: 16, color: AppColors.ink),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: AppColors.paperWhite,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(
+                      color: AppColors.ink,
+                      width: 1.4,
+                    ),
+                  ),
+                ),
+                onChanged: (_) {
+                  if (_errorMsg != null) setState(() => _errorMsg = null);
+                },
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.bakiPoliteReminderHelper,
+                style: AppTheme.uiText(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.muted,
+                ),
+              ),
+              if (_errorMsg != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _errorMsg!,
+                  style: AppTheme.uiText(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.khoroch,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const ValueKey('baki_reminder_cancel_btn'),
+                      onPressed: _sharing
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        foregroundColor: AppColors.ink,
+                        side: const BorderSide(color: AppColors.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text(l10n.bakiCancelButton),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      key: const ValueKey('baki_reminder_share_btn'),
+                      onPressed: _sharing ? null : _submit,
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        backgroundColor: AppColors.maroon,
+                        foregroundColor: AppColors.goldLight,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      icon: const Icon(Icons.share_outlined, size: 18),
+                      label: Text(
+                        l10n.bakiPoliteReminderShareButton,
+                        style: AppTheme.uiText(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.goldLight,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -1163,4 +1163,142 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get e2eeMigrationDoneMessage => 'সব হিসাব নিরাপদভাবে এনক্রিপ্ট হয়েছে';
+
+  @override
+  String get settingsSectionBackup => 'ব্যাকআপ ও পুনরুদ্ধার';
+
+  @override
+  String get backupDownloadTitle => 'ব্যাকআপ ডাউনলোড করুন (JSON)';
+
+  @override
+  String get backupDownloadWarning =>
+      'এই ফাইলে আপনার হিসাব খোলা অবস্থায় থাকবে। নিরাপদ জায়গায় রাখুন।';
+
+  @override
+  String get backupDownloadConfirmButton => 'ডাউনলোড করুন';
+
+  @override
+  String get backupDownloadSuccess => 'ব্যাকআপ তৈরি হয়েছে';
+
+  @override
+  String get backupRestoreTitle => 'ব্যাকআপ থেকে ফেরত আনুন';
+
+  @override
+  String get backupRestoreSubtitle =>
+      'আগের JSON ফাইল থেকে হারানো লেখা ফেরত আনুন';
+
+  @override
+  String get restorePreviewTitle => 'ব্যাকআপ যাচাই হয়েছে';
+
+  @override
+  String restorePreviewRecordsSummary(
+    String entries,
+    String people,
+    String txns,
+    String recs,
+    String items,
+  ) {
+    return 'এন্ট্রি $entriesটি · ব্যক্তি $peopleজন · বাকি লেনদেন $txnsটি · মিলান $recsটি · ফর্দ $itemsটি';
+  }
+
+  @override
+  String restorePreviewToAdd(String count) {
+    return 'নতুন যোগ হবে: $countটি নথি';
+  }
+
+  @override
+  String restorePreviewSkipped(String count) {
+    return 'আগে থেকেই আছে (বাদ যাবে): $countটি নথি';
+  }
+
+  @override
+  String restorePreviewDateRange(String start, String end) {
+    return 'তারিখের সীমা: $start — $end';
+  }
+
+  @override
+  String get restorePreviewDeletedReturnNotice =>
+      'ব্যাকআপ নেওয়ার পর মুছে ফেলা কোনো লেখা থাকলে সেগুলো আবার ফিরে আসবে। আগে থেকে থাকা কোনো লেখা মুছবে বা বদলাবে না।';
+
+  @override
+  String get restorePreviewOpeningImport =>
+      'খাতা ফাঁকা থাকায় শুরুর টাকা ও তারিখ ব্যাকআপ থেকে নেওয়া হবে।';
+
+  @override
+  String get restorePreviewOpeningKeep =>
+      'আপনার বর্তমান শুরুর টাকা ও তারিখ অপরিবর্তিত থাকবে।';
+
+  @override
+  String get restoreDifferentAccountWarning =>
+      'সতর্কতা: এই ব্যাকআপ ফাইলটি অন্য অ্যাকাউন্ট থেকে নেওয়া হয়েছে। নিশ্চিত হলেই কেবল এগিয়ে যান।';
+
+  @override
+  String restoreBlockedOpeningDateError(String openingDate) {
+    return 'ব্যাকআপে আপনার খাতার শুরুর তারিখ ($openingDate)-এর আগের লেখা আছে, তাই এটি ফেরত আনা যাবে না।';
+  }
+
+  @override
+  String get restoreConfirmButton => 'ফেরত আনুন';
+
+  @override
+  String get restoreNothingToAdd =>
+      'এই ব্যাকআপের সব লেখা আগে থেকেই আপনার খাতায় আছে।';
+
+  @override
+  String restoreSuccessMessage(String count) {
+    return '$countটি নথি নিরাপদভাবে ফেরত আনা হয়েছে';
+  }
+
+  @override
+  String restoreProgressLabel(String done, String total) {
+    return '$done / $total নথি সংরক্ষণ হচ্ছে...';
+  }
+
+  @override
+  String get restoreErrInvalidFile =>
+      'ফাইলটি সঠিক লাল খাতা ব্যাকআপ নয়। কোনো লেখা পরিবর্তন করা হয়নি।';
+
+  @override
+  String get restoreErrTooLarge =>
+      'ব্যাকআপ ফাইলটি অনেক বড় (সর্বোচ্চ ১০ মেগাবাইট)। কোনো লেখা পরিবর্তন করা হয়নি।';
+
+  @override
+  String get restoreErrUnsupportedVersion =>
+      'এই ব্যাকআপের সংস্করণ সমর্থিত নয়। কোনো লেখা পরিবর্তন করা হয়নি।';
+
+  @override
+  String get restoreErrInvalidAmount =>
+      'ব্যাকআপে ভুল টাকার অঙ্ক পাওয়া গেছে। কোনো লেখা পরিবর্তন করা হয়নি।';
+
+  @override
+  String get restoreErrInvalidDate =>
+      'ব্যাকআপে ভুল তারিখ পাওয়া গেছে। কোনো লেখা পরিবর্তন করা হয়নি।';
+
+  @override
+  String get restoreErrBrokenReference =>
+      'ব্যাকআপে বাকি ও খাতার লেখার যোগসূত্র ভেঙে গেছে। কোনো লেখা পরিবর্তন করা হয়নি।';
+
+  @override
+  String get bakiPoliteReminderButton => 'মনে করিয়ে দিন';
+
+  @override
+  String get bakiPoliteReminderTitle => 'মনে করিয়ে দিন';
+
+  @override
+  String bakiPoliteReminderTemplate(String name, String amount) {
+    return '$name, কেমন আছেন? আমার হিসাবে আপনার কাছে $amount বাকি আছে। সুবিধামতো দিয়ে দিলে ভালো হয়। ধন্যবাদ।';
+  }
+
+  @override
+  String get bakiPoliteReminderShareButton => 'শেয়ার করুন';
+
+  @override
+  String get bakiPoliteReminderCopied => 'মেসেজ কপি করা হয়েছে';
+
+  @override
+  String get bakiPoliteReminderEmptyError => 'শেয়ার করার আগে মেসেজ লিখুন';
+
+  @override
+  String get bakiPoliteReminderHelper =>
+      'পাঠানোর আগে চাইলে মেসেজটি বদলে নিতে পারেন। এটি কোথাও সংরক্ষণ করা হবে না।';
 }

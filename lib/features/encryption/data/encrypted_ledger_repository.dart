@@ -5,8 +5,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../core/crypto/khata_crypto.dart';
 import '../../../core/data/demo_seed_data.dart';
 import '../../../core/utils/app_clock.dart';
+import '../../baki/domain/baki_models.dart';
+import '../../bazar_list/domain/bazar_list_models.dart';
 import '../../ledger/data/ledger_repository.dart';
 import '../../ledger/domain/ledger_models.dart';
+import '../../milan/domain/milan_models.dart';
+import 'backup_models.dart';
 import 'encrypted_codecs.dart';
 
 typedef FirestoreReadCounter = void Function(String collection, int docCount);
@@ -612,18 +616,36 @@ class EncryptedFirestoreLedgerRepository implements LedgerRepository {
       (byMonth[e.monthKey] ??= []).add(e);
     }
 
+    final recsSnap = await _userDoc(uid).collection('reconciliations').get();
+    _recordRead('reconciliations', recsSnap.docs.length);
+    final sealsByMonth = <String, int>{};
+    for (final d in recsSnap.docs) {
+      final rec = await EncryptedDocumentCodecs.decodeReconciliation(
+        crypto: crypto,
+        dek: dek,
+        uid: uid,
+        snap: d,
+      );
+      if (rec.sealed) {
+        sealsByMonth[rec.monthKey] = (sealsByMonth[rec.monthKey] ?? 0) + 1;
+      }
+    }
+
     final existingSnap = await _summariesCol(uid).get();
     _recordRead('monthSummaries', existingSnap.docs.length);
     final existingIds = existingSnap.docs.map((d) => d.id).toSet();
 
-    final batch = _firestore.batch();
+    final allMonths = <String>{...byMonth.keys, ...sealsByMonth.keys}.toList()
+      ..sort();
     final results = <MonthSummary>[];
-    final sortedMonths = byMonth.keys.toList()..sort();
-    for (final mk in sortedMonths) {
+    final ops = <void Function(WriteBatch)>[];
+    final updatedCache = <String, EncryptedMonthSummaryPayload>{};
+
+    for (final mk in allMonths) {
       final payload = EncryptedMonthSummaryPayload.compute(
         monthKey: mk,
-        entries: byMonth[mk]!,
-        sealCount: _summaryCache[uid]?[mk]?.sealCount ?? 0,
+        entries: byMonth[mk] ?? const [],
+        sealCount: sealsByMonth[mk] ?? 0,
       );
       final docData = await EncryptedDocumentCodecs.encodeMonthSummary(
         crypto: crypto,
@@ -632,14 +654,311 @@ class EncryptedFirestoreLedgerRepository implements LedgerRepository {
         payload: payload,
         updatedAt: _now(),
       );
-      batch.set(_summariesCol(uid).doc(mk), docData);
+      ops.add((b) => b.set(_summariesCol(uid).doc(mk), docData));
+      updatedCache[mk] = payload;
       results.add(payload.summary);
     }
-    for (final stale in existingIds.difference(byMonth.keys.toSet())) {
-      batch.delete(_summariesCol(uid).doc(stale));
+    for (final stale in existingIds.difference(allMonths.toSet())) {
+      ops.add((b) => b.delete(_summariesCol(uid).doc(stale)));
     }
-    await batch.commit();
+    for (var i = 0; i < ops.length; i += _deleteBatchLimit) {
+      final end = (i + _deleteBatchLimit).clamp(0, ops.length);
+      final batch = _firestore.batch();
+      for (var j = i; j < end; j++) {
+        ops[j](batch);
+      }
+      await batch.commit();
+    }
+    _summaryCache[uid] = updatedCache;
     return results;
+  }
+
+  /// Reads existing document IDs across all collections under `users/{uid}`
+  /// plus the decrypted current profile, used to build an accurate non-destructive
+  /// [RestorePlan].
+  Future<
+    ({
+      UserLedgerProfile? profile,
+      Set<String> entryIds,
+      Set<String> personIds,
+      Map<String, Set<String>> txnIdsByPerson,
+      Set<String> reconciliationDates,
+      Set<String> listItemIds,
+    })
+  >
+  inspectExistingForRestore(String uid) async {
+    await flushPendingWrites();
+    final userSnap = await _userDoc(uid).get();
+    _recordRead('users', userSnap.exists ? 1 : 0);
+    final profile = await EncryptedDocumentCodecs.decodeUserProfile(
+      crypto: crypto,
+      dek: dek,
+      uid: uid,
+      snap: userSnap,
+    );
+
+    final entriesSnap = await _entriesCol(uid).get();
+    _recordRead('entries', entriesSnap.docs.length);
+    final entryIds = entriesSnap.docs.map((d) => d.id).toSet();
+
+    final peopleSnap = await _userDoc(uid).collection('people').get();
+    final personIds = <String>{};
+    final txnIdsByPerson = <String, Set<String>>{};
+    for (final p in peopleSnap.docs) {
+      personIds.add(p.id);
+      final txnsSnap = await p.reference.collection('txns').get();
+      txnIdsByPerson[p.id] = txnsSnap.docs.map((t) => t.id).toSet();
+    }
+
+    final recsSnap = await _userDoc(uid).collection('reconciliations').get();
+    final reconciliationDates = recsSnap.docs.map((d) => d.id).toSet();
+
+    final itemsSnap = await _userDoc(uid).collection('listItems').get();
+    final listItemIds = itemsSnap.docs.map((d) => d.id).toSet();
+
+    return (
+      profile: profile,
+      entryIds: entryIds,
+      personIds: personIds,
+      txnIdsByPerson: txnIdsByPerson,
+      reconciliationDates: reconciliationDates,
+      listItemIds: listItemIds,
+    );
+  }
+
+  /// Persists an encrypted strict-v2 `users/{uid}` profile during restore and
+  /// awaits completion before batch records are written.
+  Future<void> saveProfileEncryptedForRestore(
+    String uid,
+    UserLedgerProfile profile,
+  ) async {
+    await flushPendingWrites();
+    final safeProfile = profile.copyWith(
+      displayName: _clampLedgerText(profile.displayName, 120),
+    );
+    final env = await _resolveEnvelope(uid);
+    final encoded = await EncryptedDocumentCodecs.encodeUserProfile(
+      crypto: crypto,
+      dek: dek,
+      uid: uid,
+      profile: safeProfile,
+      envelope: env,
+      updatedAt: _now(),
+    );
+    await _userDoc(uid).set(encoded, SetOptions(merge: false));
+    _profileCache[uid] = safeProfile;
+    if (safeProfile.openingDate.isNotEmpty) {
+      _openingDateByUid[uid] = safeProfile.openingDate;
+    }
+  }
+
+  /// Writes a single atomic batch (strictly <= 400 ops) of encrypted v2 records
+  /// directly through this encrypted repository. Never writes plaintext.
+  Future<void> commitEncryptedRestoreBatch(
+    String uid, {
+    List<BackupPersonRecord> people = const [],
+    List<({String personId, BakiTxn txn})> txns = const [],
+    List<LedgerEntry> entries = const [],
+    List<ReconciliationRecord> reconciliations = const [],
+    List<BazarListItem> listItems = const [],
+  }) async {
+    final totalOps =
+        people.length +
+        txns.length +
+        entries.length +
+        reconciliations.length +
+        listItems.length;
+    assert(totalOps <= _deleteBatchLimit);
+    if (totalOps == 0) return;
+
+    final ts = _now();
+    final batch = _firestore.batch();
+    final root = _userDoc(uid);
+
+    // Write txns before people so live snapshot listeners see initial txns immediately.
+    for (final item in txns) {
+      final encoded = await EncryptedDocumentCodecs.encodeBakiTxn(
+        crypto: crypto,
+        dek: dek,
+        uid: uid,
+        personId: item.personId,
+        txn: item.txn,
+      );
+      batch.set(
+        root
+            .collection('people')
+            .doc(item.personId)
+            .collection('txns')
+            .doc(item.txn.id),
+        encoded,
+        SetOptions(merge: false),
+      );
+    }
+
+    for (final p in people) {
+      final encoded = await EncryptedDocumentCodecs.encodeBakiPersonMeta(
+        crypto: crypto,
+        dek: dek,
+        uid: uid,
+        personId: p.id,
+        name: _clampLedgerText(p.name, 120),
+        phone: _clampLedgerText(p.phone, 40),
+        note: _clampLedgerText(p.note, 200),
+        isOngoing: p.isOngoing,
+        archived: p.archived,
+        updatedAt: ts,
+      );
+      batch.set(
+        root.collection('people').doc(p.id),
+        encoded,
+        SetOptions(merge: false),
+      );
+    }
+
+    for (final e in entries) {
+      final sanitized = e.copyWith(
+        description: _clampLedgerText(e.description, 200),
+      );
+      final encoded = await EncryptedDocumentCodecs.encodeEntry(
+        crypto: crypto,
+        dek: dek,
+        uid: uid,
+        entry: sanitized,
+      );
+      batch.set(
+        _entriesCol(uid).doc(sanitized.id),
+        encoded,
+        SetOptions(merge: false),
+      );
+    }
+
+    for (final r in reconciliations) {
+      final encoded = await EncryptedDocumentCodecs.encodeReconciliation(
+        crypto: crypto,
+        dek: dek,
+        uid: uid,
+        record: r,
+        updatedAt: ts,
+      );
+      batch.set(
+        root.collection('reconciliations').doc(r.date),
+        encoded,
+        SetOptions(merge: false),
+      );
+    }
+
+    for (final item in listItems) {
+      final encoded = await EncryptedDocumentCodecs.encodeBazarItem(
+        crypto: crypto,
+        dek: dek,
+        uid: uid,
+        item: item,
+      );
+      batch.set(
+        root.collection('listItems').doc(item.id),
+        encoded,
+        SetOptions(merge: false),
+      );
+    }
+
+    await batch.commit();
+  }
+
+  /// Exports all decrypted user data under `users/{uid}` through this encrypted
+  /// repository so settings backup download works identically to migration export.
+  Future<
+    ({
+      UserLedgerProfile? profile,
+      List<LedgerEntry> entries,
+      List<BackupPersonRecord> people,
+      List<ReconciliationRecord> reconciliations,
+      List<BazarListItem> listItems,
+    })
+  >
+  exportAllDecryptedForBackup(String uid) async {
+    await flushPendingWrites();
+    final userSnap = await _userDoc(uid).get();
+    final profile = await EncryptedDocumentCodecs.decodeUserProfile(
+      crypto: crypto,
+      dek: dek,
+      uid: uid,
+      snap: userSnap,
+    );
+
+    final entriesSnap = await _entriesCol(uid).get();
+    final entries = <LedgerEntry>[];
+    for (final d in entriesSnap.docs) {
+      entries.add(await _decodeEntryCached(uid, d));
+    }
+
+    final peopleSnap = await _userDoc(uid).collection('people').get();
+    final people = <BackupPersonRecord>[];
+    for (final p in peopleSnap.docs) {
+      final meta = await EncryptedDocumentCodecs.decodeBakiPersonMeta(
+        crypto: crypto,
+        dek: dek,
+        uid: uid,
+        snap: p,
+      );
+      final txnsSnap = await p.reference.collection('txns').get();
+      final txns = <BakiTxn>[];
+      for (final t in txnsSnap.docs) {
+        txns.add(
+          await EncryptedDocumentCodecs.decodeBakiTxn(
+            crypto: crypto,
+            dek: dek,
+            uid: uid,
+            personId: p.id,
+            snap: t,
+          ),
+        );
+      }
+      people.add(
+        BackupPersonRecord(
+          id: p.id,
+          name: meta.name,
+          phone: meta.phone,
+          note: meta.note,
+          isOngoing: meta.isOngoing,
+          archived: meta.archived,
+          txns: txns,
+        ),
+      );
+    }
+
+    final recsSnap = await _userDoc(uid).collection('reconciliations').get();
+    final reconciliations = <ReconciliationRecord>[];
+    for (final r in recsSnap.docs) {
+      reconciliations.add(
+        await EncryptedDocumentCodecs.decodeReconciliation(
+          crypto: crypto,
+          dek: dek,
+          uid: uid,
+          snap: r,
+        ),
+      );
+    }
+
+    final itemsSnap = await _userDoc(uid).collection('listItems').get();
+    final listItems = <BazarListItem>[];
+    for (final l in itemsSnap.docs) {
+      listItems.add(
+        await EncryptedDocumentCodecs.decodeBazarItem(
+          crypto: crypto,
+          dek: dek,
+          uid: uid,
+          snap: l,
+        ),
+      );
+    }
+
+    return (
+      profile: profile,
+      entries: entries,
+      people: people,
+      reconciliations: reconciliations,
+      listItems: listItems,
+    );
   }
 
   @override

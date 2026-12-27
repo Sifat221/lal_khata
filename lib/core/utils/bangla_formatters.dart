@@ -248,6 +248,15 @@ abstract final class BanglaFormatters {
     return '$day $month';
   }
 
+  /// Formats `YYYY-MM-DD` as `১৫ ডিসেম্বর ২০২৬` (bn) or `15 December 2026` (en).
+  static String formatDayMonthYear(String dateKey, {bool bangla = true}) {
+    final dt = DateKey.parse(dateKey);
+    final day = formatInt(dt.day, bangla: bangla);
+    final month = bangla ? _bnMonths[dt.month - 1] : _enMonths[dt.month - 1];
+    final year = formatInt(dt.year, bangla: bangla);
+    return '$day $month $year';
+  }
+
   /// Formats `YYYY-MM` as `ডিসেম্বর ২০২৬` (bn) or `December 2026` (en).
   static String formatMonthYear(String monthKey, {bool bangla = true}) {
     final dt = DateKey.parseMonth(monthKey);

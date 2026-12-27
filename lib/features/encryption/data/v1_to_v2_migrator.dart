@@ -241,6 +241,8 @@ class V1ToV2Migrator {
 
     return const JsonEncoder.withIndent('  ').convert({
       'app': 'Lal Khata',
+      'backupVersion': 1,
+      'accountUid': uid,
       'exportedAt': _now().toIso8601String(),
       'profile': profile == null
           ? null

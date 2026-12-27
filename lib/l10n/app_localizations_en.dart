@@ -1175,4 +1175,143 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get e2eeMigrationDoneMessage => 'All records encrypted safely';
+
+  @override
+  String get settingsSectionBackup => 'Backup & Restore';
+
+  @override
+  String get backupDownloadTitle => 'Download backup (JSON)';
+
+  @override
+  String get backupDownloadWarning =>
+      'This file stores your ledger unencrypted. Keep it in a safe place.';
+
+  @override
+  String get backupDownloadConfirmButton => 'Download';
+
+  @override
+  String get backupDownloadSuccess => 'Backup saved';
+
+  @override
+  String get backupRestoreTitle => 'Restore from backup';
+
+  @override
+  String get backupRestoreSubtitle =>
+      'Restore missing records from a previous JSON backup';
+
+  @override
+  String get restorePreviewTitle => 'Backup verified';
+
+  @override
+  String restorePreviewRecordsSummary(
+    String entries,
+    String people,
+    String txns,
+    String recs,
+    String items,
+  ) {
+    return 'Entries: $entries · People: $people · Baki txns: $txns · Milan: $recs · List: $items';
+  }
+
+  @override
+  String restorePreviewToAdd(String count) {
+    return 'Will add: $count records';
+  }
+
+  @override
+  String restorePreviewSkipped(String count) {
+    return 'Already present (skipped): $count records';
+  }
+
+  @override
+  String restorePreviewDateRange(String start, String end) {
+    return 'Date range: $start — $end';
+  }
+
+  @override
+  String get restorePreviewDeletedReturnNotice =>
+      'Any records deleted after this backup will come back. Existing records will not be overwritten or deleted.';
+
+  @override
+  String get restorePreviewOpeningImport =>
+      'Since this ledger is empty, opening balances and date will be imported from the backup.';
+
+  @override
+  String get restorePreviewOpeningKeep =>
+      'Your current opening balances and opening date will be kept.';
+
+  @override
+  String get restoreDifferentAccountWarning =>
+      'Warning: This backup file comes from a different account. Continue only if you are sure.';
+
+  @override
+  String restoreBlockedOpeningDateError(String openingDate) {
+    return 'This backup contains records earlier than your current opening date ($openingDate), so it cannot be restored.';
+  }
+
+  @override
+  String get restoreConfirmButton => 'Restore';
+
+  @override
+  String get restoreNothingToAdd =>
+      'All records in this backup are already in your ledger.';
+
+  @override
+  String restoreSuccessMessage(String count) {
+    return 'Restored $count records safely';
+  }
+
+  @override
+  String restoreProgressLabel(String done, String total) {
+    return 'Saving $done / $total records...';
+  }
+
+  @override
+  String get restoreErrInvalidFile =>
+      'This file is not a valid Lal Khata backup. Nothing was changed.';
+
+  @override
+  String get restoreErrTooLarge =>
+      'Backup file is too large (max 10 MB). Nothing was changed.';
+
+  @override
+  String get restoreErrUnsupportedVersion =>
+      'This backup format version is not supported. Nothing was changed.';
+
+  @override
+  String get restoreErrInvalidAmount =>
+      'Backup contains an invalid amount. Nothing was changed.';
+
+  @override
+  String get restoreErrInvalidDate =>
+      'Backup contains an invalid date. Nothing was changed.';
+
+  @override
+  String get restoreErrBrokenReference =>
+      'Backup has broken references between Baki and ledger entries. Nothing was changed.';
+
+  @override
+  String get bakiPoliteReminderButton => 'Remind';
+
+  @override
+  String get bakiPoliteReminderTitle => 'Gentle reminder';
+
+  @override
+  String bakiPoliteReminderTemplate(String name, String amount) {
+    return '$name, how are you? According to my records, you owe me $amount. It would be great if you could settle it at your convenience. Thank you.';
+  }
+
+  @override
+  String get bakiPoliteReminderShareButton => 'Share';
+
+  @override
+  String get bakiPoliteReminderCopied => 'Message copied to clipboard';
+
+  @override
+  String get bakiPoliteReminderEmptyError =>
+      'Please enter a message before sharing';
+
+  @override
+  String get bakiPoliteReminderHelper =>
+      'You can edit the message before sharing. It is never saved.';
 }

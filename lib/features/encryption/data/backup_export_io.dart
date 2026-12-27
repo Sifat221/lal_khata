@@ -13,12 +13,12 @@ class _MobileBackupExporter implements BackupExporter {
     required String jsonContent,
   }) async {
     try {
-      await _channel.invokeMethod<void>('shareBackupJson', {
+      await _channel.invokeMethod<bool>('saveBackupJson', {
         'fileName': fileName,
         'jsonContent': jsonContent,
       });
     } on MissingPluginException {
-      // Fallback on platforms without native share channel (e.g. desktop tests):
+      // Fallback on platforms without native channel (e.g. desktop tests):
       // copy backup JSON to clipboard so the user never loses export capability.
       await Clipboard.setData(ClipboardData(text: jsonContent));
     }

@@ -589,5 +589,86 @@
       }
     }
   },
-  "e2eeMigrationDoneMessage": "সব হিসাব নিরাপদভাবে এনক্রিপ্ট হয়েছে"
+  "e2eeMigrationDoneMessage": "সব হিসাব নিরাপদভাবে এনক্রিপ্ট হয়েছে",
+  "settingsSectionBackup": "ব্যাকআপ ও পুনরুদ্ধার",
+  "backupDownloadTitle": "ব্যাকআপ ডাউনলোড করুন (JSON)",
+  "backupDownloadWarning": "এই ফাইলে আপনার হিসাব খোলা অবস্থায় থাকবে। নিরাপদ জায়গায় রাখুন।",
+  "backupDownloadConfirmButton": "ডাউনলোড করুন",
+  "backupDownloadSuccess": "ব্যাকআপ তৈরি হয়েছে",
+  "backupRestoreTitle": "ব্যাকআপ থেকে ফেরত আনুন",
+  "backupRestoreSubtitle": "আগের JSON ফাইল থেকে হারানো লেখা ফেরত আনুন",
+  "restorePreviewTitle": "ব্যাকআপ যাচাই হয়েছে",
+  "restorePreviewRecordsSummary": "এন্ট্রি {entries}টি · ব্যক্তি {people}জন · বাকি লেনদেন {txns}টি · মিলান {recs}টি · ফর্দ {items}টি",
+  "@restorePreviewRecordsSummary": {
+    "placeholders": {
+      "entries": { "type": "String" },
+      "people": { "type": "String" },
+      "txns": { "type": "String" },
+      "recs": { "type": "String" },
+      "items": { "type": "String" }
+    }
+  },
+  "restorePreviewToAdd": "নতুন যোগ হবে: {count}টি নথি",
+  "@restorePreviewToAdd": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "restorePreviewSkipped": "আগে থেকেই আছে (বাদ যাবে): {count}টি নথি",
+  "@restorePreviewSkipped": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "restorePreviewDateRange": "তারিখের সীমা: {start} — {end}",
+  "@restorePreviewDateRange": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
+  "restorePreviewDeletedReturnNotice": "ব্যাকআপ নেওয়ার পর মুছে ফেলা কোনো লেখা থাকলে সেগুলো আবার ফিরে আসবে। আগে থেকে থাকা কোনো লেখা মুছবে বা বদলাবে না।",
+  "restorePreviewOpeningImport": "খাতা ফাঁকা থাকায় শুরুর টাকা ও তারিখ ব্যাকআপ থেকে নেওয়া হবে।",
+  "restorePreviewOpeningKeep": "আপনার বর্তমান শুরুর টাকা ও তারিখ অপরিবর্তিত থাকবে।",
+  "restoreDifferentAccountWarning": "সতর্কতা: এই ব্যাকআপ ফাইলটি অন্য অ্যাকাউন্ট থেকে নেওয়া হয়েছে। নিশ্চিত হলেই কেবল এগিয়ে যান।",
+  "restoreBlockedOpeningDateError": "ব্যাকআপে আপনার খাতার শুরুর তারিখ ({openingDate})-এর আগের লেখা আছে, তাই এটি ফেরত আনা যাবে না।",
+  "@restoreBlockedOpeningDateError": {
+    "placeholders": {
+      "openingDate": { "type": "String" }
+    }
+  },
+  "restoreConfirmButton": "ফেরত আনুন",
+  "restoreNothingToAdd": "এই ব্যাকআপের সব লেখা আগে থেকেই আপনার খাতায় আছে।",
+  "restoreSuccessMessage": "{count}টি নথি নিরাপদভাবে ফেরত আনা হয়েছে",
+  "@restoreSuccessMessage": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "restoreProgressLabel": "{done} / {total} নথি সংরক্ষণ হচ্ছে...",
+  "@restoreProgressLabel": {
+    "placeholders": {
+      "done": { "type": "String" },
+      "total": { "type": "String" }
+    }
+  },
+  "restoreErrInvalidFile": "ফাইলটি সঠিক লাল খাতা ব্যাকআপ নয়। কোনো লেখা পরিবর্তন করা হয়নি।",
+  "restoreErrTooLarge": "ব্যাকআপ ফাইলটি অনেক বড় (সর্বোচ্চ ১০ মেগাবাইট)। কোনো লেখা পরিবর্তন করা হয়নি।",
+  "restoreErrUnsupportedVersion": "এই ব্যাকআপের সংস্করণ সমর্থিত নয়। কোনো লেখা পরিবর্তন করা হয়নি।",
+  "restoreErrInvalidAmount": "ব্যাকআপে ভুল টাকার অঙ্ক পাওয়া গেছে। কোনো লেখা পরিবর্তন করা হয়নি।",
+  "restoreErrInvalidDate": "ব্যাকআপে ভুল তারিখ পাওয়া গেছে। কোনো লেখা পরিবর্তন করা হয়নি।",
+  "restoreErrBrokenReference": "ব্যাকআপে বাকি ও খাতার লেখার যোগসূত্র ভেঙে গেছে। কোনো লেখা পরিবর্তন করা হয়নি।",
+  "bakiPoliteReminderButton": "মনে করিয়ে দিন",
+  "bakiPoliteReminderTitle": "মনে করিয়ে দিন",
+  "bakiPoliteReminderTemplate": "{name}, কেমন আছেন? আমার হিসাবে আপনার কাছে {amount} বাকি আছে। সুবিধামতো দিয়ে দিলে ভালো হয়। ধন্যবাদ।",
+  "@bakiPoliteReminderTemplate": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "bakiPoliteReminderShareButton": "শেয়ার করুন",
+  "bakiPoliteReminderCopied": "মেসেজ কপি করা হয়েছে",
+  "bakiPoliteReminderEmptyError": "শেয়ার করার আগে মেসেজ লিখুন",
+  "bakiPoliteReminderHelper": "পাঠানোর আগে চাইলে মেসেজটি বদলে নিতে পারেন। এটি কোথাও সংরক্ষণ করা হবে না।"
 }

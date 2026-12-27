@@ -20,6 +20,7 @@ import '../../auth/domain/app_user.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../baki/presentation/baki_providers.dart';
 import '../../bazar_list/presentation/bazar_list_providers.dart';
+import '../../encryption/presentation/backup_restore_sheets.dart';
 import '../../encryption/presentation/encryption_providers.dart';
 import '../../encryption/presentation/encryption_screens.dart';
 import '../../ledger/domain/ledger_calculator.dart';
@@ -1032,6 +1033,126 @@ class _KhataSettingsSheetState extends ConsumerState<_KhataSettingsSheet> {
                                   ),
                                   Text(
                                     l10n.openingEditSubtitle,
+                                    style: AppTheme.uiText(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.muted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.chevron_right,
+                              size: 20,
+                              color: AppColors.muted,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+
+              // Section 3b: ব্যাকআপ ও পুনরুদ্ধার (Android & Web)
+              _SettingsSectionHeader(title: l10n.settingsSectionBackup),
+              const SizedBox(height: 8),
+              _SettingsPaperCard(
+                children: [
+                  InkWell(
+                    key: const ValueKey('settings_backup_download_row'),
+                    onTap: _deletingAccount
+                        ? null
+                        : () => showBackupDownloadFlow(context, ref),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 54),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.download_outlined,
+                              size: 20,
+                              color: AppColors.ink,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.backupDownloadTitle,
+                                    style: AppTheme.uiText(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
+                                  Text(
+                                    l10n.backupDownloadWarning,
+                                    style: AppTheme.uiText(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.muted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.chevron_right,
+                              size: 20,
+                              color: AppColors.muted,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.ruleTan,
+                  ),
+                  InkWell(
+                    key: const ValueKey('settings_backup_restore_row'),
+                    onTap: _deletingAccount
+                        ? null
+                        : () => showRestoreBackupFlow(context, ref),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 54),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.restore_outlined,
+                              size: 20,
+                              color: AppColors.ink,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.backupRestoreTitle,
+                                    style: AppTheme.uiText(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
+                                  Text(
+                                    l10n.backupRestoreSubtitle,
                                     style: AppTheme.uiText(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w400,
